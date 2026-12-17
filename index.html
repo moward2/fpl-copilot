@@ -1,1 +1,3235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FPL Strategy Co-Pilot — Malachy's Team</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS & THEME SYSTEM
+       Zero external dependencies — works offline & in any sandbox.
+       ============================================================ */
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #0f172a;
+      --card: #131c31;
+      --card-2: #19243d;
+      --border: #26334f;
+      --border-soft: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --neon: #10b981;
+      --neon-bg: rgba(16, 185, 129, 0.13);
+      --cyan: #06b6d4;
+      --cyan-bg: rgba(6, 182, 212, 0.13);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --indigo: #818cf8;
+      --indigo-bg: rgba(129, 140, 248, 0.14);
+      --pitch-1: #0e5a38;
+      --pitch-2: #116640;
+      --pitch-line: rgba(255, 255, 255, 0.3);
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
 
+    html[data-theme="light"] {
+      --bg: #eef2f6;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-soft: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --neon: #059669;
+      --neon-bg: rgba(5, 150, 105, 0.11);
+      --cyan: #0891b2;
+      --cyan-bg: rgba(8, 145, 178, 0.11);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --rose: #e11d48;
+      --rose-bg: rgba(225, 29, 72, 0.11);
+      --indigo: #4f46e5;
+      --indigo-bg: rgba(79, 70, 229, 0.11);
+      --pitch-1: #157a4b;
+      --pitch-2: #198754;
+      --pitch-line: rgba(255, 255, 255, 0.42);
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    /* ============================================================
+       HEADER & NAVIGATION
+       ============================================================ */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.85rem 1rem 0.6rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--neon), var(--cyan));
+      display: grid;
+      place-items: center;
+      color: #06251a;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .pill-emerald { background: var(--neon-bg); color: var(--neon); border-color: rgba(16, 185, 129, 0.35); }
+    .pill-cyan { background: var(--cyan-bg); color: var(--cyan); border-color: rgba(6, 182, 212, 0.35); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+    .pill-rose { background: var(--rose-bg); color: var(--rose); border-color: rgba(244, 63, 94, 0.35); }
+
+    .icon-btn {
+      padding: 0.36rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 32px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .icon-btn:hover { border-color: var(--cyan); }
+
+    .tabs-bar {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1rem 0.55rem;
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      flex: 0 0 auto;
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 38px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--card-2); }
+    .tab-btn.active {
+      color: var(--neon);
+      background: var(--neon-bg);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    /* ============================================================
+       LAYOUT, CARDS & TYPOGRAPHY
+       ============================================================ */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1rem 1rem 3rem;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .notice-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.95rem;
+      margin-bottom: 1rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: var(--amber-bg);
+      font-size: 0.81rem;
+    }
+
+    .grid { display: grid; gap: 1rem; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    @media (max-width: 960px) {
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .big-verdict {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin-bottom: 0.35rem;
+    }
+
+    .sub-text {
+      color: var(--text-muted);
+      font-size: 0.81rem;
+      margin: 0;
+    }
+
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.8rem;
+    }
+
+    .kpi {
+      flex: 1 1 88px;
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      margin-bottom: 0.15rem;
+    }
+
+    .kpi-val {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    /* Badges & Buttons */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .b-pass { background: var(--neon-bg); color: var(--neon); border-color: rgba(16, 185, 129, 0.35); }
+    .b-warn { background: var(--amber-bg); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+    .b-fail { background: var(--rose-bg); color: var(--rose); border-color: rgba(244, 63, 94, 0.35); }
+    .b-info { background: var(--cyan-bg); color: var(--cyan); border-color: rgba(6, 182, 212, 0.35); }
+    .b-muted { background: var(--card-2); color: var(--text-muted); border-color: var(--border); }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.52rem 0.9rem;
+      min-height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.15s, background 0.15s;
+    }
+
+    .btn:hover { border-color: var(--cyan); }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { padding: 0.3rem 0.62rem; min-height: 30px; font-size: 0.74rem; }
+    .btn-primary { background: var(--neon); color: #052e1e; border-color: var(--neon); }
+    .btn-primary:hover { filter: brightness(1.06); border-color: var(--neon); }
+    .btn-cyan { background: var(--cyan-bg); color: var(--cyan); border-color: rgba(6, 182, 212, 0.4); }
+    .btn-rose { background: var(--rose-bg); color: var(--rose); border-color: rgba(244, 63, 94, 0.4); }
+
+    /* Check list */
+    .check-list { display: flex; flex-direction: column; gap: 0.45rem; }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.52rem 0.72rem;
+      border-radius: var(--radius-sm);
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      font-size: 0.81rem;
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: var(--radius-sm); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 0.81rem;
+    }
+
+    th, td {
+      padding: 0.55rem 0.6rem;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+      background: var(--card-2);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Forms */
+    .field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+    .field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.48rem 0.65rem;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px var(--cyan-bg);
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--neon); }
+
+    .inline-input {
+      width: 72px;
+      padding: 0.28rem 0.42rem;
+      min-height: 30px;
+      text-align: right;
+      font-size: 0.78rem;
+    }
+
+    /* Distribution Bar */
+    .dist-bar {
+      display: flex;
+      height: 14px;
+      width: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 0.6rem;
+    }
+
+    .dist-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 0.35rem;
+    }
+
+    /* Collapsible details */
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '▾'; color: var(--text-muted); font-size: 0.9rem; }
+    details[open] summary::after { content: '▴'; }
+
+    code.endpoint {
+      display: block;
+      padding: 0.45rem 0.65rem;
+      margin-top: 0.35rem;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--cyan);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       PITCH GRAPHIC
+       ============================================================ */
+    .pitch-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: repeating-linear-gradient(
+        180deg,
+        var(--pitch-1) 0px,
+        var(--pitch-1) 58px,
+        var(--pitch-2) 58px,
+        var(--pitch-2) 116px
+      );
+      padding: 1.15rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.22), var(--shadow);
+    }
+
+    .pitch-wrap::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: var(--pitch-line);
+      pointer-events: none;
+    }
+
+    .pitch-wrap::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 112px;
+      height: 112px;
+      margin-left: -56px;
+      margin-top: -56px;
+      border: 2px solid var(--pitch-line);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .pitch-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+
+    .p-card {
+      position: relative;
+      width: 132px;
+      max-width: 44vw;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 0.45rem 0.4rem 0.42rem;
+      text-align: center;
+      cursor: pointer;
+      color: #f8fafc;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .p-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .p-card.flagged {
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.55), 0 6px 16px rgba(244, 63, 94, 0.28);
+    }
+
+    .p-card.warn-flag {
+      border-color: #f59e0b;
+    }
+
+    .p-jersey {
+      width: 34px;
+      height: 28px;
+      margin: 0 auto 0.25rem;
+      display: block;
+    }
+
+    .p-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .p-meta {
+      font-size: 0.66rem;
+      color: #cbd5e1;
+      margin-top: 0.08rem;
+    }
+
+    .p-fix {
+      display: inline-block;
+      margin-top: 0.28rem;
+      padding: 0.1rem 0.42rem;
+      border-radius: 6px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .p-badge-c, .p-badge-vc, .p-badge-flag {
+      position: absolute;
+      top: -6px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .p-badge-c { right: -6px; background: #10b981; color: #052e1e; }
+    .p-badge-vc { right: -6px; background: #38bdf8; color: #082f49; }
+    .p-badge-flag { left: -6px; background: #f43f5e; color: #fff; }
+    .p-badge-warn { left: -6px; background: #f59e0b; color: #0f172a; }
+
+    .bench-tray {
+      margin-top: 0.85rem;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+    }
+
+    .bench-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .bench-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .bench-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+    }
+
+    /* FDR Colors */
+    .fdr-1 { background: #10b981; color: #052e1e; }
+    .fdr-2 { background: #34d399; color: #064e3b; }
+    .fdr-3 { background: #64748b; color: #f8fafc; }
+    .fdr-4 { background: #f97316; color: #fff; }
+    .fdr-5 { background: #e11d48; color: #fff; }
+    .fdr-bgw { background: #1e293b; color: #94a3b8; border: 1px dashed #64748b; }
+    .fdr-dgw { background: linear-gradient(135deg, #06b6d4, #10b981); color: #042f2e; }
+
+    .fix-cell-btn {
+      width: 100%;
+      min-width: 74px;
+      padding: 0.38rem 0.35rem;
+      border: none;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+
+    .fix-cell-btn:hover { filter: brightness(1.08); transform: scale(1.02); }
+
+    /* Segmented toggle */
+    .seg-toggle {
+      display: inline-flex;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      padding: 0.4rem 0.85rem;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--neon);
+      color: #052e1e;
+    }
+
+    .seg-btn.active-sword {
+      background: var(--cyan);
+      color: #082f49;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.15rem 1.2rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .toast-wrap {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-width: 90vw;
+    }
+
+    .toast {
+      padding: 0.65rem 0.95rem;
+      border-radius: 10px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--neon);
+      font-size: 0.81rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast.err { border-left-color: var(--rose); }
+    .toast.warn { border-left-color: var(--amber); }
+
+    @media (max-width: 520px) {
+      .p-card { width: 106px; padding: 0.38rem 0.3rem; }
+      .p-name { font-size: 0.71rem; }
+      .p-meta { font-size: 0.61rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ============================================================
+       STICKY HEADER & NAVIGATION
+       ============================================================ -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5.5 3.8 8.7 9 9 5.2-.3 9-3.5 9-9V7l-9-5z"/>
+            <path d="M12 8v8M8 12h8"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">FPL Strategy Co-Pilot</h1>
+          <p class="brand-sub" id="brandSub">Malachy's Team &bull; GW16 Snapshot &amp; Patience Engine</p>
+        </div>
+      </div>
+
+      <div class="status-strip">
+        <span class="pill pill-emerald num" id="hdrFtPill">FTs: 2 / 5</span>
+        <span class="pill pill-cyan num" id="hdrGw16Pill">GW16: Loading...</span>
+        <span class="pill pill-amber num" id="hdrDeadlinePill">GW19 Chip Expiry: Loading...</span>
+        <span class="pill" id="hdrSyncPill" title="Data source status">PDF Snapshot</span>
+        <button class="icon-btn" id="themeToggle" type="button" title="Toggle Light/Dark theme">Light Mode</button>
+      </div>
+    </div>
+
+    <nav class="tabs-bar" aria-label="Strategy Modules">
+      <button class="tab-btn active" type="button" data-tab="brief">Strategy Brief</button>
+      <button class="tab-btn" type="button" data-tab="pitch">Pitch &amp; Auto-Pick</button>
+      <button class="tab-btn" type="button" data-tab="transfers">Transfer &amp; Patience</button>
+      <button class="tab-btn" type="button" data-tab="fixtures">6-GW Fixtures &amp; Chips</button>
+      <button class="tab-btn" type="button" data-tab="captaincy">Captaincy (EO)</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Dismissible Snapshot Notice -->
+    <div class="notice-banner" id="sampleBanner">
+      <span id="sampleBannerText"><strong style="color:var(--amber);">PDF Snapshot Loaded (GW15 &rarr; GW16)</strong> — Real squad, standings, chips &amp; GW16 fixtures pre-loaded for <strong>Malachy's Team</strong>. Unprovided stats (prices, xG/xA, DC, EO%, GW17–21 fixtures) are left blank/editable — click any player to enter live stats.</span>
+      <button class="btn btn-sm" id="dismissBanner" type="button">Dismiss</button>
+    </div>
+
+    <!-- ============================================================
+         1. STRATEGY BRIEF TAB
+         ============================================================ -->
+    <section id="tab-brief" class="tab-panel active">
+      <!-- GW16 Action Banner -->
+      <div class="card" style="margin-bottom:1rem; border-color:rgba(245,158,11,0.45); background:linear-gradient(135deg, rgba(245,158,11,0.09), rgba(16,185,129,0.06));">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem;">
+          <div style="flex:1 1 300px;">
+            <span class="badge b-warn" style="margin-bottom:0.35rem;" id="actionBannerTag">GW16 Action Banner &bull; Default Call</span>
+            <div class="big-verdict" style="font-size:1.25rem;" id="actionBannerTitle">HOLD / ROLL TRANSFER — All 11 starters at HOME in GW16</div>
+            <p class="sub-text" id="actionBannerSub">PENDING urgent <strong>Haaland</strong> team-news verification before Sat 19 Dec 11:00 GMT. Also check <strong>Van He...</strong> (Van Hecke) minutes &amp; confirm <strong>First-Half Free Hit</strong> plan (GW16–GW19).</p>
+          </div>
+          <div class="kpi-row" style="margin-top:0; flex:0 1 320px;">
+            <div class="kpi">
+              <div class="kpi-label" id="briefDeadlineLabel">GW16 Deadline</div>
+              <div class="kpi-val num" id="briefGw16Countdown" style="font-size:0.95rem; color:var(--cyan);">—</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label" id="briefGw19Label">GW19 Chip Expiry</div>
+              <div class="kpi-val num" id="briefCountdown" style="font-size:0.95rem; color:var(--amber);">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Column Verdict Summary -->
+      <div class="grid grid-3" style="margin-bottom:1rem;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Transfer Verdict</span>
+            <span class="badge b-pass" id="briefTransferBadge">—</span>
+          </div>
+          <div class="big-verdict" id="briefTransferVerdict">—</div>
+          <p class="sub-text" id="briefTransferReason">—</p>
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="kpi-label">Banked FTs</div>
+              <div class="kpi-val num" id="briefFtVal">—</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Net Horizon &Delta;</div>
+              <div class="kpi-val num" id="briefNetDelta">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Captaincy Verdict</span>
+            <span class="badge b-pass" id="briefCapModeBadge">SHIELD</span>
+          </div>
+          <div class="big-verdict" id="briefCapName">—</div>
+          <p class="sub-text" id="briefCapSub">—</p>
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="kpi-label">Vice-Captain</div>
+              <div class="kpi-val" id="briefVcName" style="font-size:0.92rem;">—</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">ML EO %</div>
+              <div class="kpi-val num" id="briefCapEo">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Standings &amp; Context</span>
+            <span class="badge b-pass" id="briefTopLeagueBadge">irish league #1</span>
+          </div>
+          <div class="kpi-row" style="margin-top:0.2rem;">
+            <div class="kpi">
+              <div class="kpi-label">Overall Rank</div>
+              <div class="kpi-val num" id="briefOverallRank">26,824</div>
+              <div class="sub-text num" id="briefRankPct" style="font-size:0.68rem;">Top ~0.23%</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Overall Pts</div>
+              <div class="kpi-val num" id="briefOverallPts">987</div>
+              <div class="sub-text num" id="briefGwPtsText" style="font-size:0.68rem;">GW15: 75 pts</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Squad / Bank</div>
+              <div class="kpi-val num" style="font-size:0.92rem;" id="briefSquadVal">£103.2m</div>
+              <div class="sub-text num" id="briefItbText" style="font-size:0.68rem;">ITB: £0.4m</div>
+            </div>
+          </div>
+          <div id="briefChipList" class="actions-row" style="margin-top:0.7rem;"></div>
+        </div>
+      </div>
+
+      <!-- Audit & Mini-Leagues -->
+      <div class="grid grid-2" style="margin-bottom:1rem;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Structure &amp; Club Exposure Audit</span>
+            <span class="badge b-info num" id="briefBankBadge">Bank: £0.4m</span>
+          </div>
+          <div class="check-list" id="auditChecklist"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" id="mlCardTitle">Mini-League Standings (PDF Snapshot)</span>
+            <span class="sub-text num" id="mlTotalPlayers">11,435,724 total players</span>
+          </div>
+          <div class="table-wrap" style="margin-bottom:0.85rem;">
+            <table style="min-width:100%;">
+              <thead>
+                <tr>
+                  <th>League</th>
+                  <th style="text-align:right;">Rank</th>
+                  <th style="text-align:right;">Note</th>
+                </tr>
+              </thead>
+              <tbody id="miniLeagueTableBody"></tbody>
+            </table>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-primary" id="btnAutoPickBrief" type="button">Auto-Pick Best XI</button>
+            <button class="btn btn-cyan" id="btnCopyBrief" type="button">Copy Brief</button>
+            <button class="btn" id="btnSyncLive" type="button">Sync fpl_data.json</button>
+            <button class="btn" id="btnExportJson" type="button">Export JSON</button>
+            <button class="btn" id="btnImportJson" type="button">Import JSON</button>
+            <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+            <button class="btn btn-rose" id="btnResetSample" type="button">Reset to PDF Snapshot</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Squad Balance Bar -->
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-header">
+          <span class="card-title">Squad Balance &amp; Entered Price Coverage</span>
+          <span class="sub-text num" id="squadValueTotal">PDF Value: £103.2m (ITB £0.4m)</span>
+        </div>
+        <div class="dist-bar" id="distBar"></div>
+        <div class="dist-legend" id="distLegend"></div>
+      </div>
+
+      <!-- Read-Only Public FPL Endpoint Helper -->
+      <details>
+        <summary>Public FPL Team ID &amp; Auto-Update JSON Guide (Read-Only, Zero Passwords)</summary>
+        <p class="sub-text" style="margin-top:0.65rem;">
+          When hosted on GitHub Pages or Cloudflare Pages alongside <code>fpl_data.json</code> (generated by <code>update_fpl.py</code>), this app automatically checks for a newer weekly snapshot on load — click <strong>Sync fpl_data.json</strong> anytime to pull the latest version. Browsers block direct fetches from local HTML files to <code>fantasy.premierleague.com</code> because FPL omits CORS headers, and cookie-based automation violates FPL Terms &amp; Conditions. For manual inspection, open these public endpoints (keep the trailing slash!):
+        </p>
+        <code class="endpoint" id="endpointPicks">https://fantasy.premierleague.com/api/entry/{YOUR_ID}/event/15/picks/</code>
+        <code class="endpoint">https://fantasy.premierleague.com/api/entry/{YOUR_ID}/history/</code>
+        <code class="endpoint">https://fantasy.premierleague.com/api/bootstrap-static/</code>
+        <p class="sub-text" style="margin-top:0.55rem;">
+          Or simply click any player in <strong>Pitch &amp; Auto-Pick</strong> to update prices, <code>xG</code>, <code>xA</code>, <code>DC</code>, and <code>EO%</code> directly — everything saves automatically in your browser's local storage.
+        </p>
+      </details>
+    </section>
+
+    <!-- ============================================================
+         2. PITCH & AUTO-PICK TAB
+         ============================================================ -->
+    <section id="tab-pitch" class="tab-panel">
+      <div class="card" style="margin-bottom:1rem;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+          <div>
+            <span class="card-title">Interactive Starting XI &amp; Squad Editor</span>
+            <div class="actions-row" style="margin-top:0.35rem;">
+              <span class="badge b-pass num" id="pitchFormationBadge">3-5-2</span>
+              <span class="badge b-info num" id="pitchHomeBadge">11 / 11 Home in GW16</span>
+              <span class="sub-text">Click any player card to edit stats, swap starter &harr; bench, or set C/VC.</span>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button class="btn btn-primary" id="btnAutoPickPitch" type="button">Auto-Pick Best XI</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pitch-wrap" id="pitchBoard" aria-label="Starting XI Pitch View"></div>
+
+      <div class="bench-tray">
+        <div class="card-header" style="margin-bottom:0.55rem;">
+          <span class="card-title">Substitutes Bench (Ordered Auto-Sub Priority)</span>
+          <span class="sub-text">Use &larr; / &rarr; to reorder outfield subs</span>
+        </div>
+        <div class="bench-grid" id="benchBoard"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3. TRANSFER & PATIENCE ENGINE TAB
+         ============================================================ -->
+    <section id="tab-transfers" class="tab-panel">
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-header">
+          <span class="card-title">Patience Gate Controls (Ben Crellin 4–6 GW Horizon)</span>
+          <span class="badge b-info" id="ftCapBadge">Bank up to 5 FTs</span>
+        </div>
+        <div class="grid grid-4">
+          <div class="field">
+            <label for="trFtRange">Banked Free Transfers: <span class="num" id="trFtDisplay">2</span> / 5</label>
+            <input type="range" id="trFtRange" min="0" max="5" step="1" value="2">
+          </div>
+          <div class="field">
+            <label for="trHorizonRange">Horizon Window: <span class="num" id="trHorizonDisplay">6</span> GWs</label>
+            <input type="range" id="trHorizonRange" min="4" max="6" step="1" value="6">
+          </div>
+          <div class="field">
+            <label for="trHitHurdle">Hit Hurdle (-4 min net pts)</label>
+            <input type="number" id="trHitHurdle" min="0" max="20" step="0.5" value="4">
+          </div>
+          <div class="field" style="justify-content:center;">
+            <label style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; text-transform:none; font-size:0.82rem; color:var(--text);">
+              <input type="checkbox" id="trOverride" style="width:auto; min-height:auto;">
+              Injury / Structural Break Override
+            </label>
+            <label id="trHaalandOutWrap" style="display:flex; align-items:center; gap:0.45rem; cursor:pointer; text-transform:none; font-size:0.82rem; color:var(--rose); margin-top:0.35rem;">
+              <input type="checkbox" id="trHaalandOut" style="width:auto; min-height:auto;">
+              Haaland Ruled Out Scenario
+            </label>
+          </div>
+        </div>
+        <p class="sub-text" id="trFtNote" style="margin-top:0.55rem;">GW15 shows <strong>0 transfers</strong> (13 total) — confirm exact banked FT count (2–5) on your FPL Transfers tab.</p>
+      </div>
+
+      <!-- Transfer Verdict Card -->
+      <div class="card" style="margin-bottom:1rem; border-color:rgba(16,185,129,0.35);" id="trVerdictCard">
+        <div class="card-header">
+          <span class="card-title">Patience Engine Recommendation</span>
+          <span class="badge" id="trVerdictBadge">—</span>
+        </div>
+        <div class="big-verdict" id="trVerdictTitle">—</div>
+        <p class="sub-text" id="trVerdictDesc">—</p>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">Hit Cost</div><div class="kpi-val num" id="trHitCost">0</div></div>
+          <div class="kpi"><div class="kpi-label">Sell Horizon Index</div><div class="kpi-val num" id="trSellIdx">TBD</div></div>
+          <div class="kpi"><div class="kpi-label">Buy Horizon Index</div><div class="kpi-val num" id="trBuyIdx">TBD</div></div>
+          <div class="kpi"><div class="kpi-label">Net Delta</div><div class="kpi-val num" id="trNetIdx">TBD</div></div>
+        </div>
+      </div>
+
+      <!-- Sell vs Buy Side-by-Side -->
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Sell Player</span>
+            <span class="badge b-fail">OUT</span>
+          </div>
+          <div class="field" style="margin-bottom:0.75rem;">
+            <label for="trSellSelect">Choose Player from Squad</label>
+            <select id="trSellSelect"></select>
+          </div>
+          <div id="trSellSummary" class="check-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Buy Target (Manual Entry)</span>
+            <span class="badge b-pass">IN</span>
+          </div>
+          <div class="grid grid-2" style="gap:0.65rem;">
+            <div class="field">
+              <label for="buyName">Player Name</label>
+              <input type="text" id="buyName" placeholder="e.g. Saka / Watkins">
+            </div>
+            <div class="field">
+              <label for="buyClub">Club (3-letter)</label>
+              <input type="text" id="buyClub" placeholder="e.g. ARS" maxlength="4">
+            </div>
+            <div class="field">
+              <label for="buyPos">Position</label>
+              <select id="buyPos">
+                <option value="GK">GK</option>
+                <option value="DEF">DEF</option>
+                <option value="MID">MID</option>
+                <option value="FWD">FWD</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="buyPrice">Price (£m)</label>
+              <input type="number" id="buyPrice" step="0.1" min="3.5" max="17" placeholder="TBD">
+            </div>
+            <div class="field">
+              <label for="buyXg">xG / 90</label>
+              <input type="number" id="buyXg" step="0.01" min="0" max="2" placeholder="TBD">
+            </div>
+            <div class="field">
+              <label for="buyXa">xA / 90</label>
+              <input type="number" id="buyXa" step="0.01" min="0" max="2" placeholder="TBD">
+            </div>
+            <div class="field">
+              <label for="buyDc">DC / 90 (pts)</label>
+              <input type="number" id="buyDc" step="0.1" min="0" max="6" placeholder="TBD">
+            </div>
+            <div class="field">
+              <label for="buyNailed">Nailed %</label>
+              <input type="number" id="buyNailed" step="5" min="0" max="100" value="100">
+            </div>
+            <div class="field">
+              <label for="buyFdr">Avg FDR (1–5)</label>
+              <input type="number" id="buyFdr" step="0.1" min="1" max="5" value="3">
+            </div>
+            <div class="field">
+              <label for="buyDgw">DGW / BGW Count</label>
+              <div style="display:flex; gap:0.4rem;">
+                <input type="number" id="buyDgw" min="0" max="4" value="0" title="DGW games" placeholder="DGW">
+                <input type="number" id="buyBgw" min="0" max="4" value="0" title="BGW games" placeholder="BGW">
+              </div>
+            </div>
+          </div>
+          <p class="sub-text" id="trBudgetNote" style="margin-top:0.65rem;">Enter Sell &amp; Buy prices to verify affordability with £0.4m ITB.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         4. 6-GW FIXTURES & CHIPS TAB
+         ============================================================ -->
+    <section id="tab-fixtures" class="tab-panel">
+      <details open id="gw16Details" style="margin-bottom:1rem;">
+        <summary id="gw16DetailsSummary">All 10 GW16 Fixtures (Sat 19 Dec – Mon 21 Dec 2026 &bull; Deadline Sat 19 Dec, 11:00 GMT)</summary>
+        <div class="grid grid-3" style="margin-top:0.75rem; font-size:0.8rem;" id="gw16FullList"></div>
+        <p class="sub-text" style="margin-top:0.55rem;">Note: Confirm Bournemouth / Coventry &amp; Leeds / Fulham pairings in the official FPL app — PDF text extraction scrambled two rows on page 2 relative to the player cards on page 1.</p>
+      </details>
+
+      <div class="card" style="margin-bottom:1rem;">
+        <div class="card-header">
+          <div>
+            <span class="card-title">Editable 6-GW FDR / BGW / DGW Matrix</span>
+            <p class="sub-text">Click any fixture cell to edit opponent, FDR (1–5), or mark as DGW / BGW.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.55rem;">
+            <label for="startGwInput" class="sub-text" style="font-weight:700;">Start GW:</label>
+            <input type="number" id="startGwInput" min="1" max="33" value="16" style="width:68px;">
+          </div>
+        </div>
+        <div class="actions-row" style="margin-bottom:0.7rem;">
+          <span class="badge fdr-1">FDR 1 Easy</span>
+          <span class="badge fdr-2">FDR 2 Good</span>
+          <span class="badge fdr-3">FDR 3 Mid</span>
+          <span class="badge fdr-4">FDR 4 Tough</span>
+          <span class="badge fdr-5">FDR 5 Hard</span>
+          <span class="badge fdr-dgw">DGW</span>
+          <span class="badge fdr-bgw">BGW</span>
+        </div>
+        <div class="table-wrap">
+          <table id="fixtureMatrixTable">
+            <thead id="fixtureMatrixHead"></thead>
+            <tbody id="fixtureMatrixBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">2026/27 Two-Set Chip Calendar</span>
+          <span class="badge b-warn" id="chipCalendarBadge">Set 1 Expires GW19 (2 Jan 2027, 13:30 GMT)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Half</th>
+                <th>Chip</th>
+                <th>Status</th>
+                <th>Target GW</th>
+                <th>Flag</th>
+                <th>Plan Note</th>
+              </tr>
+            </thead>
+            <tbody id="chipTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         5. CAPTAINCY (EO) TAB
+         ============================================================ -->
+    <section id="tab-captaincy" class="tab-panel">
+      <div class="card" style="margin-bottom:1rem;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.85rem;">
+          <div>
+            <span class="card-title">Captaincy Mode (Effective Ownership)</span>
+            <div style="margin-top:0.4rem;">
+              <div class="seg-toggle">
+                <button type="button" class="seg-btn active" id="capModeShield">SHIELD (Protect Lead)</button>
+                <button type="button" class="seg-btn" id="capModeSword">SWORD (Chase Rank)</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+            <div class="field" style="width:130px;">
+              <label for="mlGapInput">ML Gap (pts)</label>
+              <input type="number" id="mlGapInput" step="1" value="0">
+            </div>
+            <div class="field" style="width:110px;">
+              <label for="mlSizeInput">ML Teams</label>
+              <input type="number" id="mlSizeInput" min="2" max="500" value="12">
+            </div>
+          </div>
+        </div>
+        <p class="sub-text" id="capGuidanceText" style="margin-top:0.65rem;"></p>
+        <p class="sub-text" id="capEoSourceNote" style="margin-top:0.3rem; font-size:0.74rem;"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Starting XI Captaincy Matrix</span>
+          <label style="display:flex; align-items:center; gap:0.35rem; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="capShowBench" style="width:auto; min-height:auto;">
+            Include Bench
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th id="capGwHeader">GW16</th>
+                <th>Status</th>
+                <th style="text-align:right;" title="Ownership % proxy when pulled from public bootstrap-static">Global Own/EO %</th>
+                <th style="text-align:right;">ML EO %</th>
+                <th style="text-align:right;">Haul Swing (+10)</th>
+                <th style="text-align:right;">Blank Swing (-2)</th>
+                <th style="text-align:right;">Assign</th>
+              </tr>
+            </thead>
+            <tbody id="capTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       PLAYER EDIT MODAL
+       ============================================================ -->
+  <div class="modal-backdrop" id="playerModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="modal">
+      <div class="card-header">
+        <span class="card-title" id="pmTitle">Edit Player</span>
+        <button class="btn btn-sm" id="pmClose" type="button">Close</button>
+      </div>
+      <div class="grid grid-2" style="gap:0.65rem;">
+        <div class="field">
+          <label for="pmName">Name</label>
+          <input type="text" id="pmName">
+        </div>
+        <div class="field">
+          <label for="pmClub">Club (3-letter)</label>
+          <input type="text" id="pmClub" maxlength="4">
+        </div>
+        <div class="field">
+          <label for="pmPos">Position</label>
+          <select id="pmPos">
+            <option value="GK">GK</option>
+            <option value="DEF">DEF</option>
+            <option value="MID">MID</option>
+            <option value="FWD">FWD</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pmPrice">Price (£m)</label>
+          <input type="number" id="pmPrice" step="0.1" min="0" max="20" placeholder="TBD">
+        </div>
+        <div class="field">
+          <label for="pmXg">xG / 90</label>
+          <input type="number" id="pmXg" step="0.01" min="0" max="3" placeholder="TBD">
+        </div>
+        <div class="field">
+          <label for="pmXa">xA / 90</label>
+          <input type="number" id="pmXa" step="0.01" min="0" max="3" placeholder="TBD">
+        </div>
+        <div class="field">
+          <label for="pmDc">DC / 90 (pts)</label>
+          <input type="number" id="pmDc" step="0.1" min="0" max="6" placeholder="TBD">
+        </div>
+        <div class="field">
+          <label for="pmNailed">Nailed %</label>
+          <input type="number" id="pmNailed" step="5" min="0" max="100">
+        </div>
+        <div class="field">
+          <label for="pmStatus">Availability %</label>
+          <select id="pmStatus">
+            <option value="100">100% Fit</option>
+            <option value="75">75% Doubtful</option>
+            <option value="50">50% Flagged</option>
+            <option value="25">25% Unlikely</option>
+            <option value="0">0% Ruled Out</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pmEoGlobal">Global EO % / ML EO %</label>
+          <div style="display:flex; gap:0.4rem;">
+            <input type="number" id="pmEoGlobal" step="1" min="0" max="200" placeholder="Global">
+            <input type="number" id="pmEoMl" step="1" min="0" max="200" placeholder="ML">
+          </div>
+        </div>
+      </div>
+      <div class="field" style="margin-top:0.65rem;">
+        <label for="pmNote">Team News / Confirmation Note</label>
+        <textarea id="pmNote" rows="2"></textarea>
+      </div>
+      <div class="field" style="margin-top:0.65rem;">
+        <label for="pmSwapSelect">Swap Role with Another Player (Starter &harr; Bench)</label>
+        <div style="display:flex; gap:0.45rem;">
+          <select id="pmSwapSelect"></select>
+          <button class="btn btn-cyan" id="pmSwapBtn" type="button">Swap</button>
+        </div>
+      </div>
+      <div class="actions-row" style="justify-content:space-between; margin-top:1rem;">
+        <div class="actions-row">
+          <button class="btn btn-sm" id="pmSetCap" type="button">Set Captain</button>
+          <button class="btn btn-sm" id="pmSetVc" type="button">Set VC</button>
+        </div>
+        <button class="btn btn-primary" id="pmSave" type="button">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FIXTURE CELL EDIT MODAL
+       ============================================================ -->
+  <div class="modal-backdrop" id="fixtureModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="fmTitle">
+    <div class="modal" style="max-width:400px;">
+      <div class="card-header">
+        <span class="card-title" id="fmTitle">Edit Fixture</span>
+        <button class="btn btn-sm" id="fmClose" type="button">Close</button>
+      </div>
+      <div class="grid grid-2" style="gap:0.65rem;">
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="fmOpp">Opponent Label</label>
+          <input type="text" id="fmOpp" placeholder="e.g. IPS (H) or ARS (A) + CHE (H)">
+        </div>
+        <div class="field">
+          <label for="fmFdr">FDR (1 Easy – 5 Hard)</label>
+          <select id="fmFdr">
+            <option value="1">1 — Easy</option>
+            <option value="2">2 — Good</option>
+            <option value="3">3 — Mid</option>
+            <option value="4">4 — Tough</option>
+            <option value="5">5 — Hard</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fmType">GW Type</label>
+          <select id="fmType">
+            <option value="STD">Standard (1 game)</option>
+            <option value="DGW">Double (DGW)</option>
+            <option value="BGW">Blank (BGW)</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions-row" style="justify-content:flex-end; margin-top:1rem;">
+        <button class="btn btn-primary" id="fmSave" type="button">Save Fixture</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       RESET CONFIRMATION MODAL (No window.confirm!)
+       ============================================================ -->
+  <div class="modal-backdrop" id="resetModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
+    <div class="modal" style="max-width:420px;">
+      <div class="card-header">
+        <span class="card-title" id="rmTitle">Reset to PDF Snapshot?</span>
+      </div>
+      <p class="sub-text" style="margin-bottom:1rem;">
+        This will discard any manual edits to player stats, EO%, fixtures, or chips saved in your browser and restore Malachy Ward's original GW15/GW16 PDF snapshot.
+      </p>
+      <div class="actions-row" style="justify-content:flex-end;">
+        <button class="btn" id="rmCancel" type="button">Cancel</button>
+        <button class="btn btn-rose" id="rmConfirm" type="button">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ============================================================
+         CONSTANTS & SNAPSHOT DATA
+         ============================================================ */
+      const STORAGE_KEY = 'fpl_strategy_copilot_malachy_v2';
+      const GW16_DEADLINE_ISO = '2026-12-19T11:00:00Z';
+      const GW19_EXPIRY_ISO = '2027-01-02T13:30:00Z';
+
+      const CLUB_COLORS = {
+        ARS: '#ef4444',
+        BHA: '#0057b8',
+        LIV: '#c8102e',
+        CHE: '#034694',
+        BOU: '#da291c',
+        MCI: '#6cabdd',
+        LEE: '#e2e8f0',
+        BRE: '#e30613',
+        AVL: '#670e36',
+        COV: '#38bdf8',
+        TOT: '#f8fafc',
+        NEW: '#334155',
+        MUN: '#da291c',
+        FUL: '#cbd5e1',
+        IPS: '#2563eb',
+        HUL: '#f59e0b'
+      };
+
+      const MINI_LEAGUES = [
+        { name: 'irish league', rank: '#1', note: 'Leading — Shield Mode' },
+        { name: 'Fantasy Football Geek League', rank: '#117', note: 'Invitational' },
+        { name: 'Ireland', rank: '#1,020', note: 'Country' },
+        { name: 'Arsenal (Fan League)', rank: '#2,903', note: 'Fan League' },
+        { name: 'Adobe Express Badge League', rank: '#9,127', note: 'General' },
+        { name: 'Gameweek 1', rank: '#26,824', note: 'Start Cohort' },
+        { name: 'Overall', rank: '#26,824', note: 'Top ~0.23%' },
+        { name: 'Second Chance', rank: '#62,585', note: 'General' }
+      ];
+
+      const GW16_SCHEDULE = [
+        'Sat 19 Dec 12:30 — Brentford vs Newcastle',
+        'Sat 19 Dec 15:00 — Bournemouth vs Coventry City',
+        'Sat 19 Dec 15:00 — Leeds vs Fulham',
+        'Sat 19 Dec 15:00 — Man City vs Hull City',
+        'Sat 19 Dec 17:30 — Liverpool vs Spurs',
+        'Sun 20 Dec 14:00 — Brighton vs Ipswich Town',
+        "Sun 20 Dec 14:00 — Nott'm Forest vs Everton",
+        'Sun 20 Dec 14:00 — Sunderland vs Crystal Palace',
+        'Sun 20 Dec 16:30 — Arsenal vs Man Utd',
+        'Mon 21 Dec 20:00 — Chelsea vs Aston Villa'
+      ];
+
+      function blankFuture() {
+        return Array.from({ length: 5 }, () => ({ opp: 'TBD', fdr: 3, type: 'STD' }));
+      }
+
+      function defaultState() {
+        return {
+          theme: 'dark',
+          bannerDismissed: false,
+          picksGw: 15,
+          startGw: 16,
+          nextDeadlineIso: GW16_DEADLINE_ISO,
+          gw19ExpiryIso: GW19_EXPIRY_ISO,
+          teamName: "Malachy's Team",
+          lastSyncedAt: null,
+          syncSource: 'pdf',
+          bank: 0.4,
+          squadValue: 103.2,
+          freeTransfers: 2,
+          horizon: 6,
+          hitHurdle: 4.0,
+          injuryOverride: false,
+          haalandOutScenario: false,
+          capMode: 'SHIELD',
+          mlGap: 0,
+          mlSize: 12,
+          captainId: 'f1',
+          viceCaptainId: 'm1',
+          sellId: 'f1',
+          meta: {
+            overallPoints: 987,
+            overallRank: 26824,
+            gwPoints: 75,
+            totalPlayers: 11435724,
+            miniLeagues: MINI_LEAGUES.map(l => ({ ...l })),
+            mlEoSource: ''
+          },
+          buyTarget: {
+            name: '',
+            club: '',
+            pos: 'FWD',
+            price: '',
+            xg: '',
+            xa: '',
+            dc: '',
+            nailed: 100,
+            avgFdr: 3,
+            dgwGames: 0,
+            bgwGames: 0
+          },
+          players: [
+            { id: 'g1', name: 'Raya', club: 'ARS', pos: 'GK', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'Editable — enter live stat' },
+            { id: 'd1', name: 'Gabriel', club: 'ARS', pos: 'DEF', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'Editable — enter live stat' },
+            { id: 'd2', name: 'Cuy... (De Cuyper?)', club: 'BHA', pos: 'DEF', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'Truncated PDF name — confirm De Cuyper' },
+            { id: 'd3', name: 'Gomez', club: 'BHA', pos: 'DEF', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'Confirm DEF vs MID in FPL' },
+            { id: 'm1', name: 'Wirtz', club: 'LIV', pos: 'MID', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'Editable — enter live stat' },
+            { id: 'm2', name: 'Groß', club: 'BHA', pos: 'MID', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'Editable — enter live stat' },
+            { id: 'm3', name: 'Rogers', club: 'CHE', pos: 'MID', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'Confirm club alignment (PDF shows AVL H)' },
+            { id: 'm4', name: 'Silva', club: 'BOU', pos: 'MID', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'Confirm MID vs DEF in FPL' },
+            { id: 'm5', name: 'Tavernier', club: 'BOU', pos: 'MID', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'Editable — enter live stat' },
+            { id: 'f1', name: 'Haaland', club: 'MCI', pos: 'FWD', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 50, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'URGENT CHECK: PDF news headline reads Haaland OUT of squad as Maresca makes... — verify before Sat 19 Dec 11:00!' },
+            { id: 'f2', name: 'Calvert... (Calvert-Lewin?)', club: 'LEE', pos: 'FWD', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: true, benchOrder: 0, note: 'Truncated PDF name — likely Calvert-Lewin' },
+            { id: 'g2', name: 'Kelleher', club: 'BRE', pos: 'GK', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: false, benchOrder: 0, note: 'Bench GK' },
+            { id: 'f3', name: 'N.Jacks... (N.Jackson?)', club: 'AVL', pos: 'FWD', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: false, benchOrder: 1, note: 'Confirm club alignment (PDF shows CHE A)' },
+            { id: 'd4', name: 'Thomas', club: 'COV', pos: 'DEF', price: '', xg: '', xa: '', dc: '', nailed: 100, status: 100, globalEo: '', mlEo: '', starter: false, benchOrder: 2, note: 'Sub 2' },
+            { id: 'd5', name: 'Van He... (Van Hecke)', club: 'TOT', pos: 'DEF', price: '', xg: '', xa: '', dc: '', nailed: 80, status: 75, globalEo: '', mlEo: '', starter: false, benchOrder: 3, note: 'PDF news: Tonali and Van Hecke pictured back in Spurs — check return-to-fitness / minutes' }
+          ],
+          fixtures: {
+            ARS: [{ opp: 'MUN (H)', fdr: 3, type: 'STD' }, ...blankFuture()],
+            BHA: [{ opp: 'IPS (H)', fdr: 2, type: 'STD' }, ...blankFuture()],
+            LIV: [{ opp: 'TOT (H)', fdr: 3, type: 'STD' }, ...blankFuture()],
+            CHE: [{ opp: 'AVL (H)', fdr: 3, type: 'STD' }, ...blankFuture()],
+            BOU: [{ opp: 'COV (H)', fdr: 2, type: 'STD' }, ...blankFuture()],
+            MCI: [{ opp: 'HUL (H)', fdr: 1, type: 'STD' }, ...blankFuture()],
+            LEE: [{ opp: 'FUL (H)', fdr: 3, type: 'STD' }, ...blankFuture()],
+            BRE: [{ opp: 'NEW (H)', fdr: 3, type: 'STD' }, ...blankFuture()],
+            AVL: [{ opp: 'CHE (A)', fdr: 4, type: 'STD' }, ...blankFuture()],
+            COV: [{ opp: 'BOU (A)', fdr: 3, type: 'STD' }, ...blankFuture()],
+            TOT: [{ opp: 'LIV (A)', fdr: 5, type: 'STD' }, ...blankFuture()]
+          },
+          chips: [
+            { id: 'bb1', half: 1, name: 'Bench Boost 1', status: 'Used', targetGw: 1, note: 'Played GW1' },
+            { id: 'wc1', half: 1, name: 'Wildcard 1', status: 'Used', targetGw: 3, note: 'Played GW3' },
+            { id: 'tc1', half: 1, name: 'Triple Captain 1', status: 'Used', targetGw: 7, note: 'Played GW7' },
+            { id: 'fh1', half: 1, name: 'Free Hit 1', status: 'Available', targetGw: 19, note: '4 Gameweeks left: GW16, GW17, GW18, or GW19' },
+            { id: 'wc2', half: 2, name: 'Wildcard 2', status: 'Available', targetGw: 28, note: 'Plan around Ben Crellin DGW map' },
+            { id: 'fh2', half: 2, name: 'Free Hit 2', status: 'Available', targetGw: 29, note: 'Target major Blank GW' },
+            { id: 'bb2', half: 2, name: 'Bench Boost 2', status: 'Available', targetGw: 33, note: 'Target biggest Double GW' },
+            { id: 'tc2', half: 2, name: 'Triple Captain 2', status: 'Available', targetGw: 36, note: 'Late-season double' }
+          ]
+        };
+      }
+
+      /* ============================================================
+         STATE & PERSISTENCE
+         ============================================================ */
+      let state = loadState();
+      let editingPlayerId = null;
+      let editingFixture = null; // { club, idx }
+
+      function mergeState(parsed) {
+        const base = defaultState();
+        const mergedMeta = {
+          ...base.meta,
+          ...(parsed.meta || {})
+        };
+        if (Array.isArray(parsed.meta && parsed.meta.miniLeagues)) {
+          mergedMeta.miniLeagues = parsed.meta.miniLeagues;
+        }
+        return {
+          ...base,
+          ...parsed,
+          buyTarget: { ...base.buyTarget, ...(parsed.buyTarget || {}) },
+          meta: mergedMeta
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.players) || parsed.players.length !== 15) {
+            return defaultState();
+          }
+          return mergeState(parsed);
+        } catch (_err) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Ignore quota or restricted-storage errors cleanly
+        }
+      }
+
+      /* ============================================================
+         UTILITIES
+         ============================================================ */
+      function el(tag, attrs = {}, children = []) {
+        const node = document.createElement(tag);
+        Object.entries(attrs).forEach(([k, v]) => {
+          if (v === null || v === undefined) return;
+          if (k === 'className') node.className = v;
+          else if (k === 'text') node.textContent = String(v);
+          else if (k === 'style') node.style.cssText = v;
+          else if (k.startsWith('on') && typeof v === 'function') {
+            node.addEventListener(k.slice(2).toLowerCase(), v);
+          } else {
+            node.setAttribute(k, String(v));
+          }
+        });
+        const list = Array.isArray(children) ? children : [children];
+        list.forEach(ch => {
+          if (ch === null || ch === undefined) return;
+          node.appendChild(typeof ch === 'string' || typeof ch === 'number'
+            ? document.createTextNode(String(ch))
+            : ch);
+        });
+        return node;
+      }
+
+      function numOrNull(val) {
+        if (val === '' || val === null || val === undefined) return null;
+        const n = Number(val);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function showToast(msg, kind = 'ok') {
+        const wrap = document.getElementById('toastWrap');
+        if (!wrap) return;
+        const t = el('div', {
+          className: `toast ${kind === 'err' ? 'err' : kind === 'warn' ? 'warn' : ''}`,
+          text: msg
+        });
+        wrap.appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = '0';
+          t.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => t.remove(), 260);
+        }, 3100);
+      }
+
+      function getCountdownTo(iso) {
+        const diff = new Date(iso).getTime() - Date.now();
+        if (Number.isNaN(diff)) return '—';
+        if (diff <= 0) return 'Deadline Passed';
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        return `${d}d ${h}h ${m}m left`;
+      }
+
+      function getGw16CountdownText() { return getCountdownTo(state.nextDeadlineIso || GW16_DEADLINE_ISO); }
+      function getCountdownText() { return getCountdownTo(state.gw19ExpiryIso || GW19_EXPIRY_ISO); }
+
+      function formatShortDate(iso) {
+        if (!iso) return '—';
+        const dt = new Date(iso);
+        if (Number.isNaN(dt.getTime())) return String(iso);
+        return dt.toLocaleString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'UTC'
+        }) + ' UTC';
+      }
+
+      function findPlayerByName(fragment) {
+        const needle = String(fragment || '').toLowerCase();
+        return state.players.find(p => String(p.name || '').toLowerCase().includes(needle)) || null;
+      }
+
+      function getPrimaryLeague() {
+        const list = (state.meta && Array.isArray(state.meta.miniLeagues)) ? state.meta.miniLeagues : [];
+        if (!list.length) return null;
+        return list.find(l => String(l.name || '').toLowerCase() === 'irish league')
+          || list.find(l => String(l.note || '').toLowerCase().includes('invitational'))
+          || list[0];
+      }
+
+      function updateCountdownUI() {
+        const nextText = getGw16CountdownText();
+        const gw19Text = getCountdownText();
+        document.getElementById('hdrGw16Pill').textContent = `GW${state.startGw}: ${nextText}`;
+        document.getElementById('briefGw16Countdown').textContent = nextText;
+        document.getElementById('hdrDeadlinePill').textContent = `GW19 Chip Expiry: ${gw19Text}`;
+        document.getElementById('briefCountdown').textContent = gw19Text;
+      }
+
+      async function syncRemoteSnapshot(force = false) {
+        if (window.location.protocol === 'file:') {
+          if (force) {
+            showToast('Opened via file:// — host on GitHub/Cloudflare Pages or a local server to fetch fpl_data.json.', 'warn');
+          }
+          return;
+        }
+        try {
+          const res = await fetch(`./fpl_data.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) {
+            if (force) {
+              showToast(`fpl_data.json not found (HTTP ${res.status}). Run the GitHub Action first.`, 'warn');
+            }
+            return;
+          }
+          const remote = await res.json();
+          if (!remote || !Array.isArray(remote.players) || remote.players.length !== 15) {
+            if (force) showToast('fpl_data.json did not contain a valid 15-player squad.', 'err');
+            return;
+          }
+          if (!force && remote.updatedAt && state.lastSyncedAt === remote.updatedAt) {
+            return;
+          }
+
+          const prevSellId = state.sellId;
+          state.picksGw = Number(remote.picksGw) || state.picksGw;
+          state.startGw = Number(remote.startGw) || state.startGw;
+          state.nextDeadlineIso = remote.nextDeadlineIso || state.nextDeadlineIso;
+          state.gw19ExpiryIso = remote.gw19ExpiryIso || state.gw19ExpiryIso;
+          state.teamName = remote.teamName || state.teamName;
+          state.bank = numOrNull(remote.bank) ?? state.bank;
+          state.squadValue = numOrNull(remote.squadValue) ?? state.squadValue;
+          state.freeTransfers = Math.max(0, Math.min(5, Number(remote.freeTransfers ?? state.freeTransfers)));
+          state.players = remote.players;
+          if (remote.fixtures && typeof remote.fixtures === 'object') {
+            state.fixtures = remote.fixtures;
+          }
+          if (Array.isArray(remote.chips) && remote.chips.length) {
+            state.chips = remote.chips;
+          }
+          state.meta = {
+            ...(state.meta || {}),
+            ...(remote.meta || {}),
+            miniLeagues: Array.isArray(remote.meta && remote.meta.miniLeagues)
+              ? remote.meta.miniLeagues
+              : ((state.meta && state.meta.miniLeagues) || [])
+          };
+
+          const validIds = new Set(state.players.map(p => p.id));
+          const firstStarter = state.players.find(p => p.starter) || state.players[0];
+          state.captainId = validIds.has(remote.captainId) ? remote.captainId : firstStarter.id;
+          const fallbackVc = state.players.find(p => p.starter && p.id !== state.captainId)
+            || state.players.find(p => p.id !== state.captainId)
+            || firstStarter;
+          state.viceCaptainId = validIds.has(remote.viceCaptainId) ? remote.viceCaptainId : fallbackVc.id;
+          state.sellId = validIds.has(prevSellId) ? prevSellId : state.captainId;
+
+          const haalandNow = findPlayerByName('haaland');
+          if (!haalandNow || Number(haalandNow.status) === 100) {
+            state.haalandOutScenario = false;
+          }
+
+          state.lastSyncedAt = remote.updatedAt || new Date().toISOString();
+          state.syncSource = 'live';
+
+          const gw16Details = document.getElementById('gw16Details');
+          if (gw16Details) {
+            gw16Details.open = false;
+            gw16Details.dataset.syncedCollapsed = '1';
+          }
+
+          saveState();
+          renderAll();
+          showToast(`Synced live GW${state.startGw} snapshot (${state.teamName}).`);
+        } catch (_err) {
+          if (force) {
+            showToast('Could not fetch fpl_data.json — confirm it sits alongside index.html.', 'warn');
+          }
+        }
+      }
+
+      function ensureClubFixtures(club) {
+        const key = (club || 'UNK').toUpperCase();
+        if (!state.fixtures[key]) {
+          state.fixtures[key] = [{ opp: 'TBD', fdr: 3, type: 'STD' }, ...blankFuture()];
+        }
+        while (state.fixtures[key].length < 6) {
+          state.fixtures[key].push({ opp: 'TBD', fdr: 3, type: 'STD' });
+        }
+        return state.fixtures[key];
+      }
+
+      function fdrClass(fix) {
+        if (!fix) return 'fdr-3';
+        if (fix.type === 'BGW') return 'fdr-bgw';
+        if (fix.type === 'DGW') return 'fdr-dgw';
+        return `fdr-${Math.min(5, Math.max(1, Number(fix.fdr) || 3))}`;
+      }
+
+      function fixtureWeight(fix) {
+        if (!fix) return 1.0;
+        if (fix.type === 'BGW') return 0.0;
+        if (fix.type === 'DGW') return 1.85;
+        const fdr = Math.min(5, Math.max(1, Number(fix.fdr) || 3));
+        return (6 - fdr) / 3;
+      }
+
+      function isLegalFormation(starters) {
+        if (starters.length !== 11) return false;
+        const counts = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+        starters.forEach(p => { counts[p.pos] = (counts[p.pos] || 0) + 1; });
+        return counts.GK === 1 &&
+          counts.DEF >= 3 && counts.DEF <= 5 &&
+          counts.MID >= 2 && counts.MID <= 5 &&
+          counts.FWD >= 1 && counts.FWD <= 3;
+      }
+
+      function getFormationString() {
+        const starters = state.players.filter(p => p.starter);
+        const c = { DEF: 0, MID: 0, FWD: 0 };
+        starters.forEach(p => { if (c[p.pos] !== undefined) c[p.pos]++; });
+        return `${c.DEF}-${c.MID}-${c.FWD}`;
+      }
+
+      function hasPlayerMetrics(obj) {
+        return numOrNull(obj.xg) !== null || numOrNull(obj.xa) !== null || numOrNull(obj.dc) !== null;
+      }
+
+      function scorePlayerForLineup(p) {
+        const fix0 = ensureClubFixtures(p.club)[0];
+        const fW = fixtureWeight(fix0);
+        const avail = Math.max(0, Math.min(100, numOrNull(p.status) ?? 100)) / 100;
+        const nail = Math.max(0, Math.min(100, numOrNull(p.nailed) ?? 100)) / 100;
+        const xg = numOrNull(p.xg) ?? 0;
+        const xa = numOrNull(p.xa) ?? 0;
+        const dc = numOrNull(p.dc) ?? 0;
+        const base = hasPlayerMetrics(p) ? (xg * 5 + xa * 3 + dc * 1.2 + 1.5) : 3.0;
+        const homeBonus = (fix0 && typeof fix0.opp === 'string' && fix0.opp.includes('(H)')) ? 0.35 : 0;
+        return (base + homeBonus) * fW * avail * nail;
+      }
+
+      function autoPickBestXI() {
+        const scored = state.players.map(p => ({ p, score: scorePlayerForLineup(p) }));
+        const gks = scored.filter(x => x.p.pos === 'GK').sort((a, b) => b.score - a.score);
+        const defs = scored.filter(x => x.p.pos === 'DEF').sort((a, b) => b.score - a.score);
+        const mids = scored.filter(x => x.p.pos === 'MID').sort((a, b) => b.score - a.score);
+        const fwds = scored.filter(x => x.p.pos === 'FWD').sort((a, b) => b.score - a.score);
+
+        if (gks.length < 1 || defs.length < 3 || mids.length < 2 || fwds.length < 1) {
+          showToast('Squad lacks legal minimums (1 GK, 3 DEF, 2 MID, 1 FWD).', 'err');
+          return;
+        }
+
+        const picked = new Set([gks[0].p.id]);
+        defs.slice(0, 3).forEach(x => picked.add(x.p.id));
+        mids.slice(0, 2).forEach(x => picked.add(x.p.id));
+        fwds.slice(0, 1).forEach(x => picked.add(x.p.id));
+
+        const remaining = scored
+          .filter(x => x.p.pos !== 'GK' && !picked.has(x.p.id))
+          .sort((a, b) => b.score - a.score);
+
+        const posCount = { DEF: 3, MID: 2, FWD: 1 };
+        const posMax = { DEF: 5, MID: 5, FWD: 3 };
+
+        for (const item of remaining) {
+          if (picked.size >= 11) break;
+          if (posCount[item.p.pos] < posMax[item.p.pos]) {
+            picked.add(item.p.id);
+            posCount[item.p.pos]++;
+          }
+        }
+
+        state.players.forEach(p => {
+          p.starter = picked.has(p.id);
+          p.benchOrder = 0;
+        });
+
+        const outfieldBench = scored
+          .filter(x => !x.p.starter && x.p.pos !== 'GK')
+          .sort((a, b) => b.score - a.score);
+        outfieldBench.forEach((item, idx) => { item.p.benchOrder = idx + 1; });
+
+        saveState();
+        renderAll();
+        showToast(`Auto-Picked Best XI (${getFormationString()}) using availability & GW${state.startGw} fixtures.`);
+      }
+
+      /* ============================================================
+         TRANSFER & PATIENCE EVALUATION
+         ============================================================ */
+      function computeHorizonIndex(xg, xa, dc, nailedPct, statusPct, fixturesSlice) {
+        const base = (numOrNull(xg) ?? 0) * 5 + (numOrNull(xa) ?? 0) * 3 + (numOrNull(dc) ?? 0) * 1.2;
+        const avail = Math.max(0, Math.min(100, numOrNull(statusPct) ?? 100)) / 100;
+        const nail = Math.max(0, Math.min(100, numOrNull(nailedPct) ?? 100)) / 100;
+        let total = 0;
+        fixturesSlice.forEach(f => { total += base * fixtureWeight(f) * avail * nail; });
+        return total;
+      }
+
+      function evaluateTransfer() {
+        const ft = Math.max(0, Math.min(5, Number(state.freeTransfers) || 0));
+        const h = Math.max(4, Math.min(6, Number(state.horizon) || 6));
+        const hitCost = ft === 0 ? 4 : 0;
+        const hurdle = Number(state.hitHurdle) || 4.0;
+        const sell = state.players.find(p => p.id === state.sellId) || state.players[0];
+        const buy = state.buyTarget || {};
+
+        const sellHas = hasPlayerMetrics(sell);
+        const buyHas = hasPlayerMetrics(buy) && (buy.name || '').trim() !== '';
+        const hasBothStats = sellHas && buyHas;
+
+        let sellIdx = null;
+        let buyIdx = null;
+        let netGain = null;
+
+        if (hasBothStats) {
+          const sellFixes = ensureClubFixtures(sell.club).slice(0, h);
+          sellIdx = computeHorizonIndex(sell.xg, sell.xa, sell.dc, sell.nailed, sell.status, sellFixes);
+
+          const avgFdr = Math.min(5, Math.max(1, Number(buy.avgFdr) || 3));
+          const dgw = Math.max(0, Number(buy.dgwGames) || 0);
+          const bgw = Math.max(0, Number(buy.bgwGames) || 0);
+          const buyFixes = [];
+          for (let i = 0; i < h; i++) {
+            if (i < bgw) buyFixes.push({ fdr: avgFdr, type: 'BGW' });
+            else if (i < bgw + dgw) buyFixes.push({ fdr: avgFdr, type: 'DGW' });
+            else buyFixes.push({ fdr: avgFdr, type: 'STD' });
+          }
+          buyIdx = computeHorizonIndex(buy.xg, buy.xa, buy.dc, buy.nailed, 100, buyFixes);
+          netGain = (buyIdx - sellIdx) - hitCost;
+        }
+
+        if (state.haalandOutScenario) {
+          return {
+            ft, h, hitCost, hasBothStats, sellIdx, buyIdx, netGain,
+            verdict: 'CHECK SELL / BENCH HAALAND',
+            badge: 'b-fail',
+            reason: 'Haaland Ruled Out scenario active. Verify press-conference news: if out 1 GW only, bench him for Sub 1; if multi-GW, confirm replacement metrics below before confirming transfer.'
+          };
+        }
+
+        if (!hasBothStats) {
+          if (ft >= 5) {
+            return {
+              ft, h, hitCost, hasBothStats, sellIdx, buyIdx, netGain,
+              verdict: 'USE 1 FT (AT 5 CAP)',
+              badge: 'b-warn',
+              reason: 'You are at the 5-FT ceiling — rolling wastes a free transfer. Enter Sell & Buy xG/xA/DC metrics to evaluate targets.'
+            };
+          }
+          if (state.injuryOverride) {
+            return {
+              ft, h, hitCost, hasBothStats, sellIdx, buyIdx, netGain,
+              verdict: 'OVERRIDE — CHECK STATS',
+              badge: 'b-warn',
+              reason: 'Injury/structural override enabled. Enter Sell & Buy xG/xA/DC below to verify the move beats the Patience Gate.'
+            };
+          }
+          return {
+            ft, h, hitCost, hasBothStats, sellIdx, buyIdx, netGain,
+            verdict: 'ROLL TRANSFER',
+            badge: 'b-pass',
+            reason: `Bank a free transfer (${ft}/5) unless a multi-GW injury or structural break hits. Enter Sell & Buy xG/xA/DC to run the full GW${state.startGw}–GW${Number(state.startGw) + h - 1} comparison.`
+          };
+        }
+
+        if (ft === 0) {
+          if (netGain >= hurdle || state.injuryOverride) {
+            return {
+              ft, h, hitCost, hasBothStats, sellIdx, buyIdx, netGain,
+              verdict: state.injuryOverride ? 'OVERRIDE -4 HIT' : 'CONSIDER -4 HIT',
+              badge: 'b-warn',
+              reason: `Projected ${h}-GW net delta (${netGain >= 0 ? '+' : ''}${netGain.toFixed(1)}) clears your ${hurdle.toFixed(1)}-pt hurdle after -4 hit.`
+            };
+          }
+          return {
+            ft, h, hitCost, hasBothStats, sellIdx, buyIdx, netGain,
+            verdict: 'REJECT -4 HIT',
+            badge: 'b-fail',
+            reason: `Projected ${h}-GW net delta (${netGain >= 0 ? '+' : ''}${netGain.toFixed(1)}) falls below your ${hurdle.toFixed(1)}-pt hurdle. Follow the Patience Principle.`
+          };
+        }
+
+        if (ft >= 5) {
+          return {
+            ft, h, hitCost, hasBothStats, sellIdx, buyIdx, netGain,
+            verdict: netGain > 0 ? 'MAKE FREE TRANSFER' : 'FIND BETTER TARGET',
+            badge: netGain > 0 ? 'b-pass' : 'b-warn',
+            reason: `Banked at 5/5 cap — use 1 FT so it does not expire. Current delta: ${netGain >= 0 ? '+' : ''}${netGain.toFixed(1)} over ${h} GWs.`
+          };
+        }
+
+        if (netGain >= 2.0 || state.injuryOverride) {
+          return {
+            ft, h, hitCost, hasBothStats, sellIdx, buyIdx, netGain,
+            verdict: 'MAKE FREE TRANSFER',
+            badge: 'b-pass',
+            reason: `${buy.name} projects ${netGain >= 0 ? '+' : ''}${netGain.toFixed(1)} above ${sell.name} across ${h} GWs with zero hit cost.`
+          };
+        }
+
+        return {
+          ft, h, hitCost, hasBothStats, sellIdx, buyIdx, netGain,
+          verdict: 'ROLL TRANSFER',
+          badge: 'b-pass',
+          reason: `Delta (${netGain >= 0 ? '+' : ''}${netGain.toFixed(1)}) is thin across ${h} GWs. Rolling preserves flexibility (${ft}/5 FTs banked).`
+        };
+      }
+
+      /* ============================================================
+         RENDERING FUNCTIONS
+         ============================================================ */
+      function renderHeader() {
+        document.title = `FPL Strategy Co-Pilot — ${state.teamName}`;
+        document.getElementById('brandSub').textContent = `${state.teamName} • GW${state.startGw} Snapshot & Patience Engine`;
+
+        const ftPill = document.getElementById('hdrFtPill');
+        ftPill.textContent = `FTs: ${state.freeTransfers} / 5`;
+        ftPill.className = `pill num ${state.freeTransfers >= 5 ? 'pill-amber' : 'pill-emerald'}`;
+        updateCountdownUI();
+
+        const syncPill = document.getElementById('hdrSyncPill');
+        if (syncPill) {
+          if (state.syncSource === 'live' && state.lastSyncedAt) {
+            syncPill.textContent = `Live • ${formatShortDate(state.lastSyncedAt)}`;
+            syncPill.className = 'pill pill-emerald num';
+            syncPill.title = `Synced from fpl_data.json (${state.lastSyncedAt})`;
+          } else {
+            syncPill.textContent = 'PDF Snapshot';
+            syncPill.className = 'pill';
+            syncPill.title = 'Using embedded GW15/GW16 PDF snapshot';
+          }
+        }
+
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('themeToggle').textContent = state.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+        document.getElementById('sampleBanner').style.display = state.bannerDismissed ? 'none' : 'flex';
+      }
+
+      function renderBrief() {
+        const meta = state.meta || {};
+        const gw19Iso = state.gw19ExpiryIso || GW19_EXPIRY_ISO;
+        const gw19Expired = Date.now() >= new Date(gw19Iso).getTime() || Number(state.startGw) > 19;
+        const totalPlayers = Number(meta.totalPlayers) || 0;
+        const overallRank = numOrNull(meta.overallRank);
+        const overallPts = numOrNull(meta.overallPoints);
+        const gwPts = numOrNull(meta.gwPoints);
+        const primaryLeague = getPrimaryLeague();
+
+        const bannerText = document.getElementById('sampleBannerText');
+        if (bannerText) {
+          bannerText.innerHTML = '';
+          if (state.syncSource === 'live') {
+            bannerText.appendChild(el('strong', { style: 'color:var(--neon);', text: `Live Snapshot Synced (GW${state.picksGw} → GW${state.startGw})` }));
+            bannerText.appendChild(document.createTextNode(` — ${state.teamName} refreshed ${formatShortDate(state.lastSyncedAt)}.${meta.mlEoSource ? ` ML EO%: ${meta.mlEoSource}.` : ' Add FPL_MINI_LEAGUE_ID to populate rival EO%.'}`));
+          } else {
+            bannerText.appendChild(el('strong', { style: 'color:var(--amber);', text: 'PDF Snapshot Loaded (GW15 → GW16)' }));
+            bannerText.appendChild(document.createTextNode(' — Real squad, standings, chips & GW16 fixtures pre-loaded for '));
+            bannerText.appendChild(el('strong', { text: state.teamName }));
+            bannerText.appendChild(document.createTextNode('. Host alongside fpl_data.json for weekly auto-updates, or click any player to edit stats.'));
+          }
+        }
+
+        document.getElementById('briefDeadlineLabel').textContent = `GW${state.startGw} Deadline`;
+        document.getElementById('briefGw19Label').textContent = gw19Expired ? 'Set 1 Expiry (GW19)' : 'GW19 Chip Expiry';
+        updateCountdownUI();
+
+        const epPicks = document.getElementById('endpointPicks');
+        if (epPicks) {
+          epPicks.textContent = `https://fantasy.premierleague.com/api/entry/{YOUR_ID}/event/${state.picksGw}/picks/`;
+        }
+
+        const tr = evaluateTransfer();
+        const starters = state.players.filter(p => p.starter);
+        const homeStarters = starters.filter(p => (ensureClubFixtures(p.club)[0].opp || '').includes('(H)')).length;
+        const flaggedPlayers = state.players.filter(p => (numOrNull(p.status) ?? 100) < 100);
+        const set1Unused = state.chips.filter(c => c.half === 1 && c.status !== 'Used');
+
+        const bannerTag = document.getElementById('actionBannerTag');
+        const bannerTitle = document.getElementById('actionBannerTitle');
+        const bannerSub = document.getElementById('actionBannerSub');
+        if (state.haalandOutScenario) {
+          bannerTag.className = 'badge b-fail';
+          bannerTag.textContent = `GW${state.startGw} Action Banner • Haaland Out Active`;
+          bannerTitle.textContent = 'VERIFY HAALAND REPLACEMENT OR BENCH FOR SUB 1';
+        } else {
+          const hasUrgentFlag = flaggedPlayers.some(p => Number(p.status) <= 50);
+          bannerTag.className = `badge ${hasUrgentFlag ? 'b-warn' : 'b-pass'}`;
+          bannerTag.textContent = `GW${state.startGw} Action Banner • ${state.syncSource === 'live' ? 'Live Call' : 'Default Call'}`;
+          bannerTitle.textContent = `${tr.verdict} — ${homeStarters}/${starters.length} starters at HOME in GW${state.startGw}`;
+        }
+        if (bannerSub) {
+          const notes = [];
+          if (flaggedPlayers.length > 0) {
+            notes.push(`Check fitness flags: ${flaggedPlayers.map(p => `${p.name} (${p.status}%)`).join(', ')}`);
+          } else {
+            notes.push('All 15 squad players currently reported 100% available');
+          }
+          if (set1Unused.length > 0 && !gw19Expired) {
+            notes.push(`Set 1 chip${set1Unused.length > 1 ? 's' : ''} expiring GW19: ${set1Unused.map(c => c.name).join(', ')}`);
+          }
+          bannerSub.textContent = `${notes.join(' • ')}.`;
+        }
+
+        const badgeEl = document.getElementById('briefTransferBadge');
+        badgeEl.textContent = state.haalandOutScenario
+          ? 'HAALAND OUT'
+          : (tr.ft >= 5 ? 'AT 5 FT CAP' : `${tr.h}-GW HORIZON`);
+        badgeEl.className = `badge ${state.haalandOutScenario ? 'b-fail' : tr.badge}`;
+        document.getElementById('briefTransferVerdict').textContent = tr.verdict;
+        document.getElementById('briefTransferReason').textContent = tr.reason;
+        document.getElementById('briefFtVal').textContent = `${tr.ft} / 5`;
+        document.getElementById('briefNetDelta').textContent = tr.netGain === null
+          ? 'TBD'
+          : `${tr.netGain >= 0 ? '+' : ''}${tr.netGain.toFixed(1)} pts`;
+
+        const cap = state.players.find(p => p.id === state.captainId) || starters[0] || state.players[0];
+        const vc = state.players.find(p => p.id === state.viceCaptainId)
+          || starters.find(p => p.id !== cap.id)
+          || state.players.find(p => p.id !== cap.id)
+          || cap;
+        const modeBadge = document.getElementById('briefCapModeBadge');
+        modeBadge.textContent = state.capMode;
+        modeBadge.className = `badge ${state.capMode === 'SHIELD' ? 'b-pass' : 'b-info'}`;
+        document.getElementById('briefCapName').textContent = cap.name;
+        document.getElementById('briefCapSub').textContent = state.capMode === 'SHIELD'
+          ? (primaryLeague ? `High-EO Shield pick protects ${primaryLeague.rank} in ${primaryLeague.name}.` : 'High-EO Shield pick limits downside swing.')
+          : 'Lower-EO Sword differential hunts rank upside.';
+        document.getElementById('briefVcName').textContent = vc.name;
+        document.getElementById('briefCapEo').textContent = numOrNull(cap.mlEo) === null ? 'TBD' : `${cap.mlEo}%`;
+
+        document.getElementById('briefTopLeagueBadge').textContent = primaryLeague
+          ? `${primaryLeague.name} ${primaryLeague.rank}`
+          : 'Standings';
+        document.getElementById('briefOverallRank').textContent = overallRank === null ? '—' : overallRank.toLocaleString('en-GB');
+        document.getElementById('briefRankPct').textContent = (overallRank !== null && totalPlayers > 0)
+          ? `Top ~${((overallRank / totalPlayers) * 100).toFixed(2)}%`
+          : 'Rank % TBD';
+        document.getElementById('briefOverallPts').textContent = overallPts === null ? '—' : overallPts.toLocaleString('en-GB');
+        document.getElementById('briefGwPtsText').textContent = gwPts === null
+          ? `GW${state.picksGw}: —`
+          : `GW${state.picksGw}: ${gwPts} pts`;
+        document.getElementById('briefSquadVal').textContent = `£${Number(state.squadValue).toFixed(1)}m`;
+        document.getElementById('briefItbText').textContent = `ITB: £${Number(state.bank).toFixed(1)}m`;
+        document.getElementById('briefBankBadge').textContent = `Bank: £${Number(state.bank).toFixed(1)}m`;
+
+        const chipWrap = document.getElementById('briefChipList');
+        chipWrap.innerHTML = '';
+        if (set1Unused.length > 0 && !gw19Expired) {
+          chipWrap.appendChild(el('span', {
+            className: 'badge b-fail',
+            text: `${set1Unused.map(c => c.name).join(', ')} — Expires GW19`
+          }));
+        } else if (set1Unused.length > 0 && gw19Expired) {
+          chipWrap.appendChild(el('span', { className: 'badge b-muted', text: `Set 1 expired (${set1Unused.length} unused)` }));
+        } else {
+          chipWrap.appendChild(el('span', { className: 'badge b-pass', text: 'All Set 1 chips used' }));
+        }
+
+        document.getElementById('mlCardTitle').textContent = state.syncSource === 'live'
+          ? `Mini-League Standings (Live • GW${state.picksGw})`
+          : 'Mini-League Standings (PDF Snapshot)';
+        document.getElementById('mlTotalPlayers').textContent = totalPlayers > 0
+          ? `${totalPlayers.toLocaleString('en-GB')} total players`
+          : 'Total players TBD';
+
+        const mlBody = document.getElementById('miniLeagueTableBody');
+        mlBody.innerHTML = '';
+        const mlList = Array.isArray(meta.miniLeagues) ? meta.miniLeagues : [];
+        if (mlList.length === 0) {
+          mlBody.appendChild(el('tr', {}, [
+            el('td', { colspan: '3', text: 'No mini-leagues found in snapshot.', style: 'color:var(--text-muted);' })
+          ]));
+        } else {
+          mlList.forEach(l => {
+            mlBody.appendChild(el('tr', {}, [
+              el('td', { text: l.name, style: 'font-weight:600;' }),
+              el('td', { className: 'num', text: l.rank, style: 'text-align:right; font-weight:800; color:var(--neon);' }),
+              el('td', { text: l.note, style: 'text-align:right; color:var(--text-muted); font-size:0.74rem;' })
+            ]));
+          });
+        }
+
+        const legal = isLegalFormation(starters);
+        const clubCounts = {};
+        state.players.forEach(p => { clubCounts[p.club] = (clubCounts[p.club] || 0) + 1; });
+        const sortedClubs = Object.entries(clubCounts).sort((a, b) => b[1] - a[1]);
+        const maxClubEntry = sortedClubs[0] || ['—', 0];
+        const topClubsText = sortedClubs.slice(0, 3).map(([c, n]) => `${c} ×${n}`).join(', ');
+        const nailedSubs = state.players.filter(p => !p.starter && (numOrNull(p.status) ?? 100) >= 75 && (numOrNull(p.nailed) ?? 100) >= 75).length;
+
+        const checks = [
+          {
+            label: `Formation (${getFormationString()}) — ${homeStarters}/${starters.length} starters HOME in GW${state.startGw}`,
+            status: legal ? 'PASS' : 'FAIL',
+            cls: legal ? 'b-pass' : 'b-fail'
+          },
+          {
+            label: `Club Exposure: max ${maxClubEntry[1]} from ${maxClubEntry[0]} (${topClubsText})`,
+            status: maxClubEntry[1] <= 3 ? 'PASS' : 'FAIL',
+            cls: maxClubEntry[1] <= 3 ? 'b-pass' : 'b-fail'
+          },
+          {
+            label: `Playing Bench Cover: ${nailedSubs} / 4 subs ≥75% fit & nailed`,
+            status: nailedSubs >= 2 ? 'PASS' : 'WARN',
+            cls: nailedSubs >= 2 ? 'b-pass' : 'b-warn'
+          }
+        ];
+
+        if (flaggedPlayers.length === 0) {
+          checks.push({
+            label: 'Squad Fitness: All 15 players reported 100% available',
+            status: 'PASS',
+            cls: 'b-pass'
+          });
+        } else {
+          flaggedPlayers.slice(0, 4).forEach(fp => {
+            const pct = Number(fp.status);
+            checks.push({
+              label: `${fp.name} (${fp.club}, ${pct}%): ${fp.note || 'Verify team news'}`,
+              status: pct <= 50 ? 'URGENT' : 'CHECK',
+              cls: pct <= 50 ? 'b-fail' : 'b-warn'
+            });
+          });
+          if (flaggedPlayers.length > 4) {
+            checks.push({
+              label: `+${flaggedPlayers.length - 4} additional flagged player(s) — check Pitch tab`,
+              status: 'CHECK',
+              cls: 'b-warn'
+            });
+          }
+        }
+
+        if (state.syncSource !== 'live') {
+          checks.push({
+            label: 'Confirm truncated names (Cuy..., Calvert..., N.Jacks...) & C/VC',
+            status: 'CHECK',
+            cls: 'b-warn'
+          });
+        }
+
+        if (!gw19Expired) {
+          checks.push({
+            label: set1Unused.length > 0
+              ? `Set 1 Chips Remaining: ${set1Unused.map(c => c.name).join(', ')} (before GW19)`
+              : 'Set 1 Chips: All four played before GW19',
+            status: set1Unused.length > 0 ? 'EXPIRING' : 'USED',
+            cls: set1Unused.length > 0 ? 'b-warn' : 'b-pass'
+          });
+        } else {
+          const set2Open = state.chips.filter(c => c.half === 2 && c.status !== 'Used');
+          checks.push({
+            label: `Set 2 Chips Available: ${set2Open.length > 0 ? set2Open.map(c => c.name).join(', ') : 'None left'}`,
+            status: set2Open.length > 0 ? 'ACTIVE' : 'USED',
+            cls: set2Open.length > 0 ? 'b-info' : 'b-muted'
+          });
+        }
+
+        const auditEl = document.getElementById('auditChecklist');
+        auditEl.innerHTML = '';
+        checks.forEach(ch => {
+          auditEl.appendChild(el('div', { className: 'check-item' }, [
+            el('span', { text: ch.label }),
+            el('span', { className: `badge ${ch.cls}`, text: ch.status })
+          ]));
+        });
+
+        const posMeta = [
+          { pos: 'GK', color: '#f59e0b' },
+          { pos: 'DEF', color: '#10b981' },
+          { pos: 'MID', color: '#06b6d4' },
+          { pos: 'FWD', color: '#f43f5e' }
+        ];
+        const enteredPricePlayers = state.players.filter(p => numOrNull(p.price) !== null);
+        const enteredTotal = enteredPricePlayers.reduce((sum, p) => sum + Number(p.price), 0);
+
+        const distBar = document.getElementById('distBar');
+        const distLegend = document.getElementById('distLegend');
+        distBar.innerHTML = '';
+        distLegend.innerHTML = '';
+
+        posMeta.forEach(m => {
+          const group = state.players.filter(p => p.pos === m.pos);
+          const pct = (group.length / 15) * 100;
+          distBar.appendChild(el('div', { style: `width:${pct.toFixed(1)}%; background:${m.color}; height:100%;` }));
+          const groupVal = group.reduce((s, p) => s + (numOrNull(p.price) ?? 0), 0);
+          const groupHasVal = group.some(p => numOrNull(p.price) !== null);
+          distLegend.appendChild(el('span', {}, [
+            el('span', { className: 'dot', style: `background:${m.color};` }),
+            `${m.pos}: ${group.length} players${groupHasVal ? ` (£${groupVal.toFixed(1)}m entered)` : ''}`
+          ]));
+        });
+
+        const srcLabel = state.syncSource === 'live' ? 'Live Total' : 'PDF Total';
+        document.getElementById('squadValueTotal').textContent = enteredPricePlayers.length > 0
+          ? `Entered: £${enteredTotal.toFixed(1)}m (${enteredPricePlayers.length}/15 priced) • ${srcLabel}: £${Number(state.squadValue).toFixed(1)}m`
+          : `${srcLabel}: £${Number(state.squadValue).toFixed(1)}m • ITB: £${Number(state.bank).toFixed(1)}m (enter player prices to break down)`;
+      }
+
+      function createJerseySvg(club, isGk) {
+        const fill = isGk ? '#f59e0b' : (CLUB_COLORS[club] || '#64748b');
+        const stroke = (fill === '#f8fafc' || fill === '#e2e8f0') ? '#334155' : 'rgba(255,255,255,0.45)';
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 64 52');
+        svg.setAttribute('class', 'p-jersey');
+        svg.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', 'M18 4 L25 9 Q32 13 39 9 L46 4 L60 13 L53 26 L46 22 L46 48 L18 48 L18 22 L11 26 L4 13 Z');
+        path.setAttribute('fill', fill);
+        path.setAttribute('stroke', stroke);
+        path.setAttribute('stroke-width', '2.5');
+        path.setAttribute('stroke-linejoin', 'round');
+        svg.appendChild(path);
+        return svg;
+      }
+
+      function buildPlayerCard(p) {
+        const fix0 = ensureClubFixtures(p.club)[0];
+        const status = numOrNull(p.status) ?? 100;
+        const isCap = state.captainId === p.id;
+        const isVc = state.viceCaptainId === p.id;
+        const cls = ['p-card'];
+        if (status <= 50) cls.push('flagged');
+        else if (status < 100) cls.push('warn-flag');
+
+        const card = el('div', {
+          className: cls.join(' '),
+          role: 'button',
+          tabindex: '0',
+          title: `${p.name} — Click to edit`,
+          onClick: () => openPlayerModal(p.id),
+          onKeydown: e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openPlayerModal(p.id);
+            }
+          }
+        });
+
+        if (isCap) card.appendChild(el('span', { className: 'p-badge-c', text: 'C' }));
+        else if (isVc) card.appendChild(el('span', { className: 'p-badge-vc', text: 'VC' }));
+
+        if (status <= 50) card.appendChild(el('span', { className: 'p-badge-flag', text: `${status}%` }));
+        else if (status < 100) card.appendChild(el('span', { className: 'p-badge-flag p-badge-warn', text: `${status}%` }));
+
+        card.appendChild(createJerseySvg(p.club, p.pos === 'GK'));
+        card.appendChild(el('div', { className: 'p-name', text: p.name }));
+        const xg = numOrNull(p.xg);
+        const xa = numOrNull(p.xa);
+        const xgiText = (xg !== null || xa !== null)
+          ? `xGI ${((xg ?? 0) + (xa ?? 0)).toFixed(2)}`
+          : (numOrNull(p.price) !== null ? `£${Number(p.price).toFixed(1)}m` : p.pos);
+        card.appendChild(el('div', { className: 'p-meta num', text: `${p.club} • ${xgiText}` }));
+        card.appendChild(el('div', { className: `p-fix ${fdrClass(fix0)}`, text: fix0.opp }));
+
+        return card;
+      }
+
+      function renderPitch() {
+        const pitch = document.getElementById('pitchBoard');
+        const bench = document.getElementById('benchBoard');
+        pitch.innerHTML = '';
+        bench.innerHTML = '';
+
+        const starters = state.players.filter(p => p.starter);
+        const homeCount = starters.filter(p => (ensureClubFixtures(p.club)[0].opp || '').includes('(H)')).length;
+        const formBadge = document.getElementById('pitchFormationBadge');
+        formBadge.textContent = getFormationString();
+        formBadge.className = `badge num ${isLegalFormation(starters) ? 'b-pass' : 'b-fail'}`;
+        document.getElementById('pitchHomeBadge').textContent = `${homeCount} / ${starters.length} Home in GW${state.startGw}`;
+
+        ['GK', 'DEF', 'MID', 'FWD'].forEach(pos => {
+          const row = el('div', { className: 'pitch-row' });
+          starters.filter(p => p.pos === pos).forEach(p => row.appendChild(buildPlayerCard(p)));
+          pitch.appendChild(row);
+        });
+
+        const benchGk = state.players.filter(p => !p.starter && p.pos === 'GK');
+        const benchOut = state.players
+          .filter(p => !p.starter && p.pos !== 'GK')
+          .sort((a, b) => (a.benchOrder || 99) - (b.benchOrder || 99));
+
+        benchGk.forEach(p => {
+          bench.appendChild(el('div', { className: 'bench-slot' }, [
+            el('span', { className: 'bench-label', text: 'Bench GK' }),
+            buildPlayerCard(p)
+          ]));
+        });
+
+        benchOut.forEach((p, idx) => {
+          const controls = el('div', { style: 'display:flex; gap:0.3rem;' });
+          if (idx > 0) {
+            controls.appendChild(el('button', {
+              type: 'button',
+              className: 'btn btn-sm',
+              text: '←',
+              title: 'Move higher on bench',
+              onClick: () => moveBenchOrder(idx, -1)
+            }));
+          }
+          if (idx < benchOut.length - 1) {
+            controls.appendChild(el('button', {
+              type: 'button',
+              className: 'btn btn-sm',
+              text: '→',
+              title: 'Move lower on bench',
+              onClick: () => moveBenchOrder(idx, 1)
+            }));
+          }
+          bench.appendChild(el('div', { className: 'bench-slot' }, [
+            el('span', { className: 'bench-label', text: `Sub ${idx + 1} (${p.pos})` }),
+            buildPlayerCard(p),
+            controls
+          ]));
+        });
+      }
+
+      function moveBenchOrder(index, dir) {
+        const benchOut = state.players
+          .filter(p => !p.starter && p.pos !== 'GK')
+          .sort((a, b) => (a.benchOrder || 99) - (b.benchOrder || 99));
+        const target = index + dir;
+        if (target < 0 || target >= benchOut.length) return;
+        const tmp = benchOut[index];
+        benchOut[index] = benchOut[target];
+        benchOut[target] = tmp;
+        benchOut.forEach((p, i) => { p.benchOrder = i + 1; });
+        saveState();
+        renderPitch();
+      }
+
+      function renderTransfers() {
+        document.getElementById('trFtRange').value = state.freeTransfers;
+        document.getElementById('trFtDisplay').textContent = state.freeTransfers;
+        document.getElementById('trHorizonRange').value = state.horizon;
+        document.getElementById('trHorizonDisplay').textContent = state.horizon;
+        document.getElementById('trHitHurdle').value = state.hitHurdle;
+        document.getElementById('trOverride').checked = !!state.injuryOverride;
+        document.getElementById('trHaalandOut').checked = !!state.haalandOutScenario;
+
+        const haaland = findPlayerByName('haaland');
+        const hWrap = document.getElementById('trHaalandOutWrap');
+        if (hWrap) hWrap.style.display = haaland ? 'flex' : 'none';
+
+        const ftNote = document.getElementById('trFtNote');
+        if (ftNote) {
+          ftNote.textContent = state.syncSource === 'live'
+            ? `Banked FTs are estimated from completed GW${state.picksGw} history (including WC/FH retention) — double-check on your official FPL Transfers tab.`
+            : 'GW15 shows 0 transfers (13 total) — confirm exact banked FT count (2–5) on your FPL Transfers tab.';
+        }
+
+        const ftCap = document.getElementById('ftCapBadge');
+        ftCap.textContent = state.freeTransfers >= 5 ? 'AT 5 FT CAP — USE 1 FT' : `Bank up to 5 FTs (${state.freeTransfers}/5)`;
+        ftCap.className = `badge ${state.freeTransfers >= 5 ? 'b-warn' : 'b-info'}`;
+
+        const sellSel = document.getElementById('trSellSelect');
+        sellSel.innerHTML = '';
+        state.players.forEach(p => {
+          const opt = el('option', { value: p.id, text: `${p.name} (${p.club} • ${p.pos})` });
+          if (p.id === state.sellId) opt.selected = true;
+          sellSel.appendChild(opt);
+        });
+
+        const sell = state.players.find(p => p.id === state.sellId) || state.players[0];
+        const sellFixes = ensureClubFixtures(sell.club).slice(0, state.horizon);
+        const avgSellFdr = sellFixes.reduce((s, f) => s + (Number(f.fdr) || 3), 0) / sellFixes.length;
+
+        const sellSummary = document.getElementById('trSellSummary');
+        sellSummary.innerHTML = '';
+        [
+          ['Club / Position', `${sell.club} • ${sell.pos}`],
+          ['Availability', `${sell.status}%${sell.note ? ' (see note)' : ''}`],
+          ['Price', numOrNull(sell.price) === null ? 'TBD' : `£${Number(sell.price).toFixed(1)}m`],
+          ['xG / xA / DC', `${numOrNull(sell.xg) ?? 'TBD'} / ${numOrNull(sell.xa) ?? 'TBD'} / ${numOrNull(sell.dc) ?? 'TBD'}`],
+          [`${state.horizon}-GW Avg FDR`, avgSellFdr.toFixed(2)]
+        ].forEach(([k, v]) => {
+          sellSummary.appendChild(el('div', { className: 'check-item' }, [
+            el('span', { className: 'sub-text', text: k }),
+            el('strong', { className: 'num', text: v })
+          ]));
+        });
+
+        const b = state.buyTarget || {};
+        document.getElementById('buyName').value = b.name ?? '';
+        document.getElementById('buyClub').value = b.club ?? '';
+        document.getElementById('buyPos').value = b.pos || 'FWD';
+        document.getElementById('buyPrice').value = b.price ?? '';
+        document.getElementById('buyXg').value = b.xg ?? '';
+        document.getElementById('buyXa').value = b.xa ?? '';
+        document.getElementById('buyDc').value = b.dc ?? '';
+        document.getElementById('buyNailed').value = b.nailed ?? 100;
+        document.getElementById('buyFdr').value = b.avgFdr ?? 3;
+        document.getElementById('buyDgw').value = b.dgwGames ?? 0;
+        document.getElementById('buyBgw').value = b.bgwGames ?? 0;
+
+        const sellP = numOrNull(sell.price);
+        const buyP = numOrNull(b.price);
+        const budgetEl = document.getElementById('trBudgetNote');
+        if (sellP !== null && buyP !== null) {
+          const left = sellP + Number(state.bank) - buyP;
+          budgetEl.textContent = left >= 0
+            ? `Affordable! Leaves £${left.toFixed(1)}m in the bank.`
+            : `Short by £${Math.abs(left).toFixed(1)}m (with £${Number(state.bank).toFixed(1)}m ITB).`;
+          budgetEl.style.color = left >= 0 ? 'var(--neon)' : 'var(--rose)';
+        } else {
+          budgetEl.textContent = `Enter Sell & Buy prices to verify affordability with £${Number(state.bank).toFixed(1)}m ITB.`;
+          budgetEl.style.color = 'var(--text-muted)';
+        }
+
+        const tr = evaluateTransfer();
+        const badge = document.getElementById('trVerdictBadge');
+        badge.textContent = `${tr.h}-GW HORIZON`;
+        badge.className = `badge ${tr.badge}`;
+        document.getElementById('trVerdictTitle').textContent = tr.verdict;
+        document.getElementById('trVerdictDesc').textContent = tr.reason;
+        document.getElementById('trHitCost').textContent = tr.hitCost > 0 ? `-${tr.hitCost}` : '0';
+        document.getElementById('trSellIdx').textContent = tr.sellIdx === null ? 'TBD' : tr.sellIdx.toFixed(1);
+        document.getElementById('trBuyIdx').textContent = tr.buyIdx === null ? 'TBD' : tr.buyIdx.toFixed(1);
+        document.getElementById('trNetIdx').textContent = tr.netGain === null
+          ? 'TBD'
+          : `${tr.netGain >= 0 ? '+' : ''}${tr.netGain.toFixed(1)}`;
+      }
+
+      function renderFixtures() {
+        const gw16Details = document.getElementById('gw16Details');
+        const gw16Summary = document.getElementById('gw16DetailsSummary');
+        if (gw16Details && gw16Summary) {
+          if (state.syncSource === 'live') {
+            gw16Summary.textContent = 'Archived GW16 PDF Fixtures (Live 6-GW schedule shown below)';
+            if (gw16Details.dataset.syncedCollapsed !== '1') {
+              gw16Details.open = false;
+              gw16Details.dataset.syncedCollapsed = '1';
+            }
+          } else {
+            gw16Summary.textContent = 'All 10 GW16 Fixtures (Sat 19 Dec – Mon 21 Dec 2026 • Deadline Sat 19 Dec, 11:00 GMT)';
+          }
+        }
+
+        const gw16Wrap = document.getElementById('gw16FullList');
+        if (gw16Wrap) {
+          gw16Wrap.innerHTML = '';
+          GW16_SCHEDULE.forEach(s => {
+            gw16Wrap.appendChild(el('div', { className: 'check-item', text: s }));
+          });
+        }
+
+        document.getElementById('startGwInput').value = state.startGw;
+
+        const clubs = Array.from(new Set(state.players.map(p => p.club)));
+        const head = document.getElementById('fixtureMatrixHead');
+        const body = document.getElementById('fixtureMatrixBody');
+        head.innerHTML = '';
+        body.innerHTML = '';
+
+        const headerRow = el('tr', {}, [
+          el('th', { text: 'Club (In Squad)' })
+        ]);
+        for (let i = 0; i < 6; i++) {
+          headerRow.appendChild(el('th', { className: 'num', text: `GW${Number(state.startGw) + i}`, style: 'text-align:center;' }));
+        }
+        headerRow.appendChild(el('th', { text: 'Ease Score', style: 'text-align:right;' }));
+        head.appendChild(headerRow);
+
+        clubs.forEach(club => {
+          const fixes = ensureClubFixtures(club);
+          const count = state.players.filter(p => p.club === club).length;
+          const row = el('tr', {}, [
+            el('td', { style: 'font-weight:800; white-space:nowrap;', text: `${club} (×${count})` })
+          ]);
+          let ease = 0;
+          for (let i = 0; i < 6; i++) {
+            const f = fixes[i] || { opp: 'TBD', fdr: 3, type: 'STD' };
+            ease += fixtureWeight(f);
+            const label = f.type === 'BGW' ? 'BGW' : (f.type === 'DGW' ? `DGW ${f.opp}` : f.opp);
+            row.appendChild(el('td', {}, [
+              el('button', {
+                type: 'button',
+                className: `fix-cell-btn ${fdrClass(f)}`,
+                text: label,
+                onClick: () => openFixtureModal(club, i)
+              })
+            ]));
+          }
+          row.appendChild(el('td', { className: 'num', text: ease.toFixed(2), style: 'text-align:right; font-weight:800;' }));
+          body.appendChild(row);
+        });
+
+        const gw19Iso = state.gw19ExpiryIso || GW19_EXPIRY_ISO;
+        const gw19Expired = Date.now() >= new Date(gw19Iso).getTime() || Number(state.startGw) > 19;
+        const chipBadge = document.getElementById('chipCalendarBadge');
+        if (chipBadge) {
+          if (gw19Expired) {
+            chipBadge.className = 'badge b-info';
+            chipBadge.textContent = 'Set 2 Active (GW20–GW38)';
+          } else {
+            chipBadge.className = 'badge b-warn';
+            chipBadge.textContent = `Set 1 Expires GW19 (${formatShortDate(gw19Iso)})`;
+          }
+        }
+
+        const chipBody = document.getElementById('chipTableBody');
+        chipBody.innerHTML = '';
+        state.chips.forEach(chip => {
+          const warnPastGw19 = chip.half === 1 && chip.status !== 'Used' && Number(chip.targetGw) > 19;
+          const flagBadge = chip.status === 'Used'
+            ? el('span', { className: 'badge b-muted', text: 'Used' })
+            : (chip.half === 1
+              ? (gw19Expired
+                ? el('span', { className: 'badge b-fail', text: 'EXPIRED' })
+                : el('span', { className: `badge ${warnPastGw19 ? 'b-fail' : 'b-warn'}`, text: warnPastGw19 ? 'PAST GW19!' : 'Expires GW19' }))
+              : el('span', { className: 'badge b-info', text: 'Set 2' }));
+
+          const statusSel = el('select', {
+            style: 'min-width:110px; min-height:30px; padding:0.25rem 0.45rem; font-size:0.78rem;',
+            onChange: e => {
+              chip.status = e.target.value;
+              saveState();
+              renderFixtures();
+              renderBrief();
+            }
+          });
+          ['Available', 'Planned', 'Used'].forEach(st => {
+            const opt = el('option', { value: st, text: st });
+            if (chip.status === st) opt.selected = true;
+            statusSel.appendChild(opt);
+          });
+
+          const gwInput = el('input', {
+            type: 'number',
+            className: 'inline-input',
+            min: 1,
+            max: 38,
+            value: chip.targetGw,
+            onChange: e => {
+              chip.targetGw = Math.max(1, Math.min(38, Number(e.target.value) || 19));
+              saveState();
+              renderFixtures();
+            }
+          });
+
+          const noteInput = el('input', {
+            type: 'text',
+            value: chip.note || '',
+            style: 'min-width:190px; min-height:30px; padding:0.25rem 0.45rem; font-size:0.78rem;',
+            onChange: e => {
+              chip.note = e.target.value;
+              saveState();
+            }
+          });
+
+          chipBody.appendChild(el('tr', {}, [
+            el('td', { className: 'num', text: chip.half === 1 ? '1st Half' : '2nd Half' }),
+            el('td', { text: chip.name, style: 'font-weight:700;' }),
+            el('td', {}, statusSel),
+            el('td', {}, gwInput),
+            el('td', {}, flagBadge),
+            el('td', {}, noteInput)
+          ]));
+        });
+      }
+
+      function renderCaptaincy() {
+        const isShield = state.capMode === 'SHIELD';
+        const shieldBtn = document.getElementById('capModeShield');
+        const swordBtn = document.getElementById('capModeSword');
+        shieldBtn.className = `seg-btn ${isShield ? 'active' : ''}`;
+        swordBtn.className = `seg-btn ${!isShield ? 'active-sword' : ''}`;
+
+        document.getElementById('mlGapInput').value = state.mlGap;
+        document.getElementById('mlSizeInput').value = state.mlSize;
+
+        const primaryLeague = getPrimaryLeague();
+        document.getElementById('capGwHeader').textContent = `GW${state.startGw}`;
+        document.getElementById('capGuidanceText').textContent = isShield
+          ? `SHIELD MODE (${primaryLeague ? `${primaryLeague.rank} in ${primaryLeague.name}` : 'Defending Lead'}): Favor high Effective Ownership (EO%) picks to block mini-league swings. Check rival ML EO% below to calculate exact haul (+10) & blank (-2) swings.`
+          : 'SWORD MODE (Chasing Rank): Hunt lower-EO differentials with strong fixtures & xGI upside. High-EO misses hurt less relative to chasing upside when you need to close a gap.';
+
+        const eoNote = document.getElementById('capEoSourceNote');
+        if (eoNote) {
+          eoNote.textContent = (state.meta && state.meta.mlEoSource)
+            ? `ML EO% source: ${state.meta.mlEoSource}. Global Own/EO % uses public ownership % as a proxy.`
+            : 'Tip: Set FPL_MINI_LEAGUE_ID in GitHub Secrets to populate real captain-adjusted Mini-League EO% automatically.';
+        }
+
+        const showBench = document.getElementById('capShowBench').checked;
+        const rows = state.players.filter(p => showBench || p.starter);
+        const body = document.getElementById('capTableBody');
+        body.innerHTML = '';
+
+        rows.forEach(p => {
+          const fix0 = ensureClubFixtures(p.club)[0];
+          const mlEo = numOrNull(p.mlEo);
+          const haulSwing = mlEo === null ? 'TBD' : `${((2 - (mlEo / 100)) * 10 >= 0 ? '+' : '')}${((2 - (mlEo / 100)) * 10).toFixed(1)}`;
+          const blankSwing = mlEo === null ? 'TBD' : `${((2 - (mlEo / 100)) * -2 >= 0 ? '+' : '')}${((2 - (mlEo / 100)) * -2).toFixed(1)}`;
+          const isCap = state.captainId === p.id;
+          const isVc = state.viceCaptainId === p.id;
+          const status = numOrNull(p.status) ?? 100;
+
+          const globalInput = el('input', {
+            type: 'number',
+            className: 'inline-input',
+            min: 0,
+            max: 200,
+            step: 1,
+            placeholder: 'TBD',
+            value: p.globalEo === '' ? '' : p.globalEo,
+            onChange: e => {
+              p.globalEo = e.target.value === '' ? '' : Number(e.target.value);
+              saveState();
+              renderBrief();
+            }
+          });
+
+          const mlInput = el('input', {
+            type: 'number',
+            className: 'inline-input',
+            min: 0,
+            max: 200,
+            step: 1,
+            placeholder: 'TBD',
+            value: p.mlEo === '' ? '' : p.mlEo,
+            onChange: e => {
+              p.mlEo = e.target.value === '' ? '' : Number(e.target.value);
+              saveState();
+              renderCaptaincy();
+              renderBrief();
+            }
+          });
+
+          body.appendChild(el('tr', {}, [
+            el('td', {}, [
+              el('strong', { text: p.name }),
+              el('div', { className: 'sub-text', text: `${p.club} • ${p.pos}${p.starter ? '' : ' (Bench)'}` })
+            ]),
+            el('td', {}, el('span', { className: `badge ${fdrClass(fix0)}`, text: fix0.opp })),
+            el('td', {}, el('span', {
+              className: `badge ${status === 100 ? 'b-pass' : (status <= 50 ? 'b-fail' : 'b-warn')}`,
+              text: `${status}%`
+            })),
+            el('td', { style: 'text-align:right;' }, globalInput),
+            el('td', { style: 'text-align:right;' }, mlInput),
+            el('td', { className: 'num', text: haulSwing, style: 'text-align:right; font-weight:700; color:var(--neon);' }),
+            el('td', { className: 'num', text: blankSwing, style: 'text-align:right; font-weight:700; color:var(--rose);' }),
+            el('td', { style: 'text-align:right; white-space:nowrap;' }, [
+              el('button', {
+                type: 'button',
+                className: `btn btn-sm ${isCap ? 'btn-primary' : ''}`,
+                text: isCap ? 'C ★' : 'Set C',
+                onClick: () => setCaptain(p.id)
+              }),
+              ' ',
+              el('button', {
+                type: 'button',
+                className: `btn btn-sm ${isVc ? 'btn-cyan' : ''}`,
+                text: isVc ? 'VC' : 'Set VC',
+                onClick: () => setViceCaptain(p.id)
+              })
+            ])
+          ]));
+        });
+      }
+
+      function setCaptain(id) {
+        if (state.viceCaptainId === id) state.viceCaptainId = state.captainId;
+        state.captainId = id;
+        saveState();
+        renderAll();
+        const p = state.players.find(x => x.id === id);
+        if (p) showToast(`${p.name} set as Captain (C).`);
+      }
+
+      function setViceCaptain(id) {
+        if (state.captainId === id) {
+          showToast('Captain cannot also be Vice-Captain — pick another player.', 'warn');
+          return;
+        }
+        state.viceCaptainId = id;
+        saveState();
+        renderAll();
+        const p = state.players.find(x => x.id === id);
+        if (p) showToast(`${p.name} set as Vice-Captain (VC).`);
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderBrief();
+        renderPitch();
+        renderTransfers();
+        renderFixtures();
+        renderCaptaincy();
+      }
+
+      /* ============================================================
+         MODALS
+         ============================================================ */
+      function openPlayerModal(id) {
+        const p = state.players.find(x => x.id === id);
+        if (!p) return;
+        editingPlayerId = id;
+        document.getElementById('pmTitle').textContent = `Edit Player — ${p.name}`;
+        document.getElementById('pmName').value = p.name;
+        document.getElementById('pmClub').value = p.club;
+        document.getElementById('pmPos').value = p.pos;
+        document.getElementById('pmPrice').value = p.price === '' ? '' : p.price;
+        document.getElementById('pmXg').value = p.xg === '' ? '' : p.xg;
+        document.getElementById('pmXa').value = p.xa === '' ? '' : p.xa;
+        document.getElementById('pmDc').value = p.dc === '' ? '' : p.dc;
+        document.getElementById('pmNailed').value = p.nailed ?? 100;
+        document.getElementById('pmStatus').value = String(p.status ?? 100);
+        document.getElementById('pmEoGlobal').value = p.globalEo === '' ? '' : p.globalEo;
+        document.getElementById('pmEoMl').value = p.mlEo === '' ? '' : p.mlEo;
+        document.getElementById('pmNote').value = p.note || '';
+
+        const swapSel = document.getElementById('pmSwapSelect');
+        swapSel.innerHTML = '';
+        state.players
+          .filter(other => other.id !== p.id)
+          .forEach(other => {
+            swapSel.appendChild(el('option', {
+              value: other.id,
+              text: `${other.name} (${other.pos}, ${other.starter ? 'XI' : 'Bench'})`
+            }));
+          });
+
+        document.getElementById('playerModalBackdrop').classList.add('open');
+      }
+
+      function closePlayerModal() {
+        editingPlayerId = null;
+        document.getElementById('playerModalBackdrop').classList.remove('open');
+      }
+
+      function savePlayerModal() {
+        const p = state.players.find(x => x.id === editingPlayerId);
+        if (!p) return;
+        const newName = document.getElementById('pmName').value.trim();
+        const newClub = document.getElementById('pmClub').value.trim().toUpperCase();
+        if (newName) p.name = newName;
+        if (newClub) {
+          p.club = newClub;
+          ensureClubFixtures(newClub);
+        }
+        p.pos = document.getElementById('pmPos').value;
+        const readOpt = id => {
+          const v = document.getElementById(id).value;
+          return v === '' ? '' : Number(v);
+        };
+        p.price = readOpt('pmPrice');
+        p.xg = readOpt('pmXg');
+        p.xa = readOpt('pmXa');
+        p.dc = readOpt('pmDc');
+        p.nailed = Math.max(0, Math.min(100, Number(document.getElementById('pmNailed').value) || 0));
+        p.status = Number(document.getElementById('pmStatus').value);
+        p.globalEo = readOpt('pmEoGlobal');
+        p.mlEo = readOpt('pmEoMl');
+        p.note = document.getElementById('pmNote').value.trim();
+
+        saveState();
+        closePlayerModal();
+        renderAll();
+        showToast(`Saved ${p.name}.`);
+      }
+
+      function swapPlayers() {
+        const p1 = state.players.find(x => x.id === editingPlayerId);
+        const p2 = state.players.find(x => x.id === document.getElementById('pmSwapSelect').value);
+        if (!p1 || !p2) return;
+
+        const oldS1 = p1.starter;
+        const oldB1 = p1.benchOrder;
+        p1.starter = p2.starter;
+        p1.benchOrder = p2.benchOrder;
+        p2.starter = oldS1;
+        p2.benchOrder = oldB1;
+
+        const starters = state.players.filter(x => x.starter);
+        if (!isLegalFormation(starters)) {
+          p2.starter = p1.starter;
+          p2.benchOrder = p1.benchOrder;
+          p1.starter = oldS1;
+          p1.benchOrder = oldB1;
+          showToast('Illegal swap — lineup must keep 1 GK, 3–5 DEF, 2–5 MID, 1–3 FWD.', 'err');
+          return;
+        }
+
+        saveState();
+        closePlayerModal();
+        renderAll();
+        showToast(`Swapped ${p1.name} ↔ ${p2.name}.`);
+      }
+
+      function openFixtureModal(club, idx) {
+        editingFixture = { club, idx };
+        const f = ensureClubFixtures(club)[idx];
+        document.getElementById('fmTitle').textContent = `Edit ${club} — GW${Number(state.startGw) + idx}`;
+        document.getElementById('fmOpp').value = f.opp || 'TBD';
+        document.getElementById('fmFdr').value = String(f.fdr || 3);
+        document.getElementById('fmType').value = f.type || 'STD';
+        document.getElementById('fixtureModalBackdrop').classList.add('open');
+      }
+
+      function closeFixtureModal() {
+        editingFixture = null;
+        document.getElementById('fixtureModalBackdrop').classList.remove('open');
+      }
+
+      function saveFixtureModal() {
+        if (!editingFixture) return;
+        const { club, idx } = editingFixture;
+        ensureClubFixtures(club)[idx] = {
+          opp: document.getElementById('fmOpp').value.trim() || 'TBD',
+          fdr: Number(document.getElementById('fmFdr').value) || 3,
+          type: document.getElementById('fmType').value || 'STD'
+        };
+        saveState();
+        closeFixtureModal();
+        renderAll();
+        showToast(`Updated ${club} GW${Number(state.startGw) + idx}.`);
+      }
+
+      /* ============================================================
+         CLIPBOARD & JSON IMPORT / EXPORT
+         ============================================================ */
+      function copyBriefToClipboard() {
+        const tr = evaluateTransfer();
+        const cap = state.players.find(p => p.id === state.captainId) || state.players[0];
+        const vc = state.players.find(p => p.id === state.viceCaptainId) || state.players[1] || cap;
+        const meta = state.meta || {};
+        const primaryLeague = getPrimaryLeague();
+        const totalPlayers = Number(meta.totalPlayers) || 0;
+        const rankNum = numOrNull(meta.overallRank);
+        const rankStr = rankNum !== null
+          ? `#${rankNum.toLocaleString('en-GB')}${totalPlayers > 0 ? ` (Top ~${((rankNum / totalPlayers) * 100).toFixed(2)}%)` : ''}`
+          : '—';
+        const set1Unused = state.chips.filter(c => c.half === 1 && c.status !== 'Used');
+        const chipSummary = set1Unused.length > 0
+          ? `Set 1 Unused: ${set1Unused.map(c => c.name).join(', ')}`
+          : 'Set 1 Chips: All used';
+        const text = [
+          `FPL STRATEGY BRIEF — ${state.teamName} (GW${state.startGw}${state.syncSource === 'live' ? ' • Live' : ' • PDF'})`,
+          `Rank: ${rankStr} | Pts: ${numOrNull(meta.overallPoints) ?? '—'}${primaryLeague ? ` | ${primaryLeague.name}: ${primaryLeague.rank}` : ''}`,
+          `Banked FTs: ${state.freeTransfers}/5 | Squad: £${Number(state.squadValue).toFixed(1)}m | Bank: £${Number(state.bank).toFixed(1)}m`,
+          `Transfer Call: ${tr.verdict} — ${tr.reason}`,
+          `Captain (${state.capMode}): ${cap.name} | VC: ${vc.name}`,
+          `GW${state.startGw} Deadline: ${getGw16CountdownText()} | GW19 Chip Expiry: ${getCountdownText()}`,
+          chipSummary
+        ].join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed; left:-9999px; top:-9999px;';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (_err) {
+          ok = false;
+        }
+        ta.remove();
+        showToast(ok ? 'Strategy Brief copied to clipboard.' : 'Copy blocked — select text manually.', ok ? 'ok' : 'warn');
+      }
+
+      function exportJson() {
+        try {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `fpl_copilot_malachy_gw${state.startGw}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Exported JSON snapshot.');
+        } catch (_err) {
+          showToast('Could not export JSON.', 'err');
+        }
+      }
+
+      function importJsonFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.players) || parsed.players.length !== 15) {
+              throw new Error('Invalid squad format');
+            }
+            state = mergeState(parsed);
+            saveState();
+            renderAll();
+            showToast('JSON imported successfully.');
+          } catch (_err) {
+            showToast('Invalid JSON file — expected a 15-player Co-Pilot export.', 'err');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* ============================================================
+         EVENT BINDINGS
+         ============================================================ */
+      function bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-tab');
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            const panel = document.getElementById(`tab-${target}`);
+            if (panel) panel.classList.add('active');
+          });
+        });
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+          state.theme = state.theme === 'dark' ? 'light' : 'dark';
+          saveState();
+          renderHeader();
+        });
+        document.getElementById('dismissBanner').addEventListener('click', () => {
+          state.bannerDismissed = true;
+          saveState();
+          renderHeader();
+        });
+
+        document.getElementById('btnAutoPickBrief').addEventListener('click', autoPickBestXI);
+        document.getElementById('btnAutoPickPitch').addEventListener('click', autoPickBestXI);
+        document.getElementById('btnCopyBrief').addEventListener('click', copyBriefToClipboard);
+        document.getElementById('btnSyncLive').addEventListener('click', () => syncRemoteSnapshot(true));
+        document.getElementById('btnExportJson').addEventListener('click', exportJson);
+        document.getElementById('btnImportJson').addEventListener('click', () => {
+          document.getElementById('importFileInput').click();
+        });
+        document.getElementById('importFileInput').addEventListener('change', e => {
+          importJsonFile(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        document.getElementById('btnResetSample').addEventListener('click', () => {
+          document.getElementById('resetModalBackdrop').classList.add('open');
+        });
+        document.getElementById('rmCancel').addEventListener('click', () => {
+          document.getElementById('resetModalBackdrop').classList.remove('open');
+        });
+        document.getElementById('rmConfirm').addEventListener('click', () => {
+          state = defaultState();
+          saveState();
+          document.getElementById('resetModalBackdrop').classList.remove('open');
+          renderAll();
+          showToast('Reset to Malachy Ward GW15/GW16 PDF Snapshot.');
+        });
+
+        document.getElementById('trFtRange').addEventListener('input', e => {
+          state.freeTransfers = Number(e.target.value);
+          saveState();
+          renderHeader();
+          renderTransfers();
+          renderBrief();
+        });
+        document.getElementById('trHorizonRange').addEventListener('input', e => {
+          state.horizon = Number(e.target.value);
+          saveState();
+          renderTransfers();
+          renderBrief();
+        });
+        document.getElementById('trHitHurdle').addEventListener('change', e => {
+          state.hitHurdle = Number(e.target.value) || 0;
+          saveState();
+          renderTransfers();
+          renderBrief();
+        });
+        document.getElementById('trOverride').addEventListener('change', e => {
+          state.injuryOverride = e.target.checked;
+          saveState();
+          renderTransfers();
+          renderBrief();
+        });
+        document.getElementById('trHaalandOut').addEventListener('change', e => {
+          state.haalandOutScenario = e.target.checked;
+          const haaland = findPlayerByName('haaland');
+          if (e.target.checked && haaland) {
+            state.sellId = haaland.id;
+            state.injuryOverride = true;
+          }
+          saveState();
+          renderTransfers();
+          renderBrief();
+        });
+        document.getElementById('trSellSelect').addEventListener('change', e => {
+          state.sellId = e.target.value;
+          saveState();
+          renderTransfers();
+          renderBrief();
+        });
+
+        const buyFields = [
+          ['buyName', 'name', 'str'],
+          ['buyClub', 'club', 'upper'],
+          ['buyPos', 'pos', 'str'],
+          ['buyPrice', 'price', 'optNum'],
+          ['buyXg', 'xg', 'optNum'],
+          ['buyXa', 'xa', 'optNum'],
+          ['buyDc', 'dc', 'optNum'],
+          ['buyNailed', 'nailed', 'num'],
+          ['buyFdr', 'avgFdr', 'num'],
+          ['buyDgw', 'dgwGames', 'num'],
+          ['buyBgw', 'bgwGames', 'num']
+        ];
+        buyFields.forEach(([domId, key, kind]) => {
+          document.getElementById(domId).addEventListener('input', e => {
+            const val = e.target.value;
+            if (!state.buyTarget) state.buyTarget = {};
+            if (kind === 'str') state.buyTarget[key] = val;
+            else if (kind === 'upper') state.buyTarget[key] = val.toUpperCase();
+            else if (kind === 'optNum') state.buyTarget[key] = val === '' ? '' : Number(val);
+            else state.buyTarget[key] = Number(val) || 0;
+            saveState();
+            renderTransfers();
+            renderBrief();
+          });
+        });
+
+        document.getElementById('startGwInput').addEventListener('change', e => {
+          state.startGw = Math.max(1, Math.min(33, Number(e.target.value) || 16));
+          saveState();
+          renderFixtures();
+        });
+
+        document.getElementById('capModeShield').addEventListener('click', () => {
+          state.capMode = 'SHIELD';
+          saveState();
+          renderCaptaincy();
+          renderBrief();
+        });
+        document.getElementById('capModeSword').addEventListener('click', () => {
+          state.capMode = 'SWORD';
+          saveState();
+          renderCaptaincy();
+          renderBrief();
+        });
+        document.getElementById('mlGapInput').addEventListener('change', e => {
+          state.mlGap = Number(e.target.value) || 0;
+          saveState();
+        });
+        document.getElementById('mlSizeInput').addEventListener('change', e => {
+          state.mlSize = Math.max(2, Number(e.target.value) || 12);
+          saveState();
+        });
+        document.getElementById('capShowBench').addEventListener('change', renderCaptaincy);
+
+        document.getElementById('pmClose').addEventListener('click', closePlayerModal);
+        document.getElementById('pmSave').addEventListener('click', savePlayerModal);
+        document.getElementById('pmSwapBtn').addEventListener('click', swapPlayers);
+        document.getElementById('pmSetCap').addEventListener('click', () => {
+          if (editingPlayerId) setCaptain(editingPlayerId);
+        });
+        document.getElementById('pmSetVc').addEventListener('click', () => {
+          if (editingPlayerId) setViceCaptain(editingPlayerId);
+        });
+
+        document.getElementById('fmClose').addEventListener('click', closeFixtureModal);
+        document.getElementById('fmSave').addEventListener('click', saveFixtureModal);
+
+        [
+          ['playerModalBackdrop', closePlayerModal],
+          ['fixtureModalBackdrop', closeFixtureModal],
+          ['resetModalBackdrop', () => document.getElementById('resetModalBackdrop').classList.remove('open')]
+        ].forEach(([id, closeFn]) => {
+          document.getElementById(id).addEventListener('click', e => {
+            if (e.target.id === id) closeFn();
+          });
+        });
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            closePlayerModal();
+            closeFixtureModal();
+            document.getElementById('resetModalBackdrop').classList.remove('open');
+          }
+        });
+      }
+
+      /* ============================================================
+         BOOT
+         ============================================================ */
+      function init() {
+        try {
+          bindEvents();
+          renderAll();
+          syncRemoteSnapshot(false);
+          setInterval(updateCountdownUI, 60000);
+        } catch (err) {
+          showToast(`Initialization error: ${err.message}`, 'err');
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
