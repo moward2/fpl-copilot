@@ -1,0 +1,1027 @@
+{
+  "updatedAt": "2026-12-17T18:49:04Z",
+  "picksGw": 15,
+  "startGw": 16,
+  "nextDeadlineIso": "2026-12-19T11:00:00Z",
+  "gw19ExpiryIso": "2027-01-01T18:30:00Z",
+  "teamName": "Malachy's Team",
+  "bank": 0.4,
+  "squadValue": 103.6,
+  "freeTransfers": 1,
+  "captainId": "p411",
+  "viceCaptainId": "p115",
+  "players": [
+    {
+      "id": "p1",
+      "name": "Raya",
+      "club": "ARS",
+      "pos": "GK",
+      "price": 6.2,
+      "xg": 0.0,
+      "xa": 0.0,
+      "dc": 0.0,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 42.5,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p115",
+      "name": "De Cuyper",
+      "club": "BHA",
+      "pos": "DEF",
+      "price": 5.7,
+      "xg": 0.26,
+      "xa": 0.21,
+      "dc": 0.69,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 53.6,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p4",
+      "name": "Gabriel",
+      "club": "ARS",
+      "pos": "DEF",
+      "price": 8.3,
+      "xg": 0.14,
+      "xa": 0.02,
+      "dc": 1.67,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 29.8,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p173",
+      "name": "Thomas",
+      "club": "COV",
+      "pos": "DEF",
+      "price": 3.9,
+      "xg": 0.05,
+      "xa": 0.07,
+      "dc": 2.0,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 6.2,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p124",
+      "name": "Gro\u00df",
+      "club": "BHA",
+      "pos": "MID",
+      "price": 6.3,
+      "xg": 0.31,
+      "xa": 0.25,
+      "dc": 1.1,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 48.8,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p127",
+      "name": "Gomez",
+      "club": "BHA",
+      "pos": "MID",
+      "price": 5.0,
+      "xg": 0.2,
+      "xa": 0.15,
+      "dc": 1.65,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 4.4,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p40",
+      "name": "Rogers",
+      "club": "CHE",
+      "pos": "MID",
+      "price": 8.0,
+      "xg": 0.27,
+      "xa": 0.15,
+      "dc": 1.15,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 41.3,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p366",
+      "name": "Wirtz",
+      "club": "LIV",
+      "pos": "MID",
+      "price": 8.1,
+      "xg": 0.24,
+      "xa": 0.27,
+      "dc": 1.29,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 36.6,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p166",
+      "name": "N.Jackson",
+      "club": "AVL",
+      "pos": "FWD",
+      "price": 7.1,
+      "xg": 0.53,
+      "xa": 0.1,
+      "dc": 0.48,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 31.6,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p346",
+      "name": "Calvert-Lewin",
+      "club": "LEE",
+      "pos": "FWD",
+      "price": 6.4,
+      "xg": 0.52,
+      "xa": 0.05,
+      "dc": 0.58,
+      "nailed": 100,
+      "status": 75,
+      "globalEo": 27.0,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Knock - 75% chance of playing"
+    },
+    {
+      "id": "p411",
+      "name": "Haaland",
+      "club": "MCI",
+      "pos": "FWD",
+      "price": 15.8,
+      "xg": 0.77,
+      "xa": 0.07,
+      "dc": 0.64,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 78.1,
+      "mlEo": "",
+      "starter": true,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p82",
+      "name": "Kelleher",
+      "club": "BRE",
+      "pos": "GK",
+      "price": 5.0,
+      "xg": 0.0,
+      "xa": 0.0,
+      "dc": 0.0,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 6.4,
+      "mlEo": "",
+      "starter": false,
+      "benchOrder": 0,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p112",
+      "name": "Van Hecke",
+      "club": "TOT",
+      "pos": "DEF",
+      "price": 5.3,
+      "xg": 0.13,
+      "xa": 0.07,
+      "dc": 1.59,
+      "nailed": 100,
+      "status": 75,
+      "globalEo": 22.5,
+      "mlEo": "",
+      "starter": false,
+      "benchOrder": 1,
+      "note": "Illness - 75% chance of playing"
+    },
+    {
+      "id": "p566",
+      "name": "Silva",
+      "club": "BOU",
+      "pos": "DEF",
+      "price": 5.2,
+      "xg": 0.13,
+      "xa": 0.05,
+      "dc": 2.0,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 6.6,
+      "mlEo": "",
+      "starter": false,
+      "benchOrder": 2,
+      "note": "Updated from GW15 public feed"
+    },
+    {
+      "id": "p68",
+      "name": "Tavernier",
+      "club": "BOU",
+      "pos": "MID",
+      "price": 6.9,
+      "xg": 0.36,
+      "xa": 0.21,
+      "dc": 1.26,
+      "nailed": 100,
+      "status": 100,
+      "globalEo": 37.1,
+      "mlEo": "",
+      "starter": false,
+      "benchOrder": 3,
+      "note": "Updated from GW15 public feed"
+    }
+  ],
+  "fixtures": {
+    "ARS": [
+      {
+        "opp": "MUN (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "CRY (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "FUL (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "IPS (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "BRE (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "HUL (A)",
+        "fdr": 3,
+        "type": "STD"
+      }
+    ],
+    "AVL": [
+      {
+        "opp": "CHE (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "LEE (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "LIV (H)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "BOU (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "EVE (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "MUN (H)",
+        "fdr": 2,
+        "type": "STD"
+      }
+    ],
+    "BOU": [
+      {
+        "opp": "COV (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "TOT (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "CRY (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "AVL (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "BHA (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "IPS (H)",
+        "fdr": 2,
+        "type": "STD"
+      }
+    ],
+    "BRE": [
+      {
+        "opp": "NEW (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "IPS (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "COV (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "CRY (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "ARS (A)",
+        "fdr": 5,
+        "type": "STD"
+      },
+      {
+        "opp": "BHA (H)",
+        "fdr": 4,
+        "type": "STD"
+      }
+    ],
+    "BHA": [
+      {
+        "opp": "IPS (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "FUL (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "TOT (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "MUN (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "BOU (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "BRE (A)",
+        "fdr": 4,
+        "type": "STD"
+      }
+    ],
+    "CHE": [
+      {
+        "opp": "AVL (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "COV (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "IPS (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "NEW (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "CRY (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "SUN (H)",
+        "fdr": 2,
+        "type": "STD"
+      }
+    ],
+    "COV": [
+      {
+        "opp": "BOU (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "CHE (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "BRE (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "LIV (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "IPS (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "EVE (H)",
+        "fdr": 3,
+        "type": "STD"
+      }
+    ],
+    "CRY": [
+      {
+        "opp": "SUN (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "ARS (H)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "BOU (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "BRE (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "CHE (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "LIV (A)",
+        "fdr": 4,
+        "type": "STD"
+      }
+    ],
+    "EVE": [
+      {
+        "opp": "NFO (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "SUN (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "MCI (H)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "LEE (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "AVL (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "COV (A)",
+        "fdr": 2,
+        "type": "STD"
+      }
+    ],
+    "FUL": [
+      {
+        "opp": "LEE (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "BHA (H)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "ARS (H)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "NFO (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "TOT (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "NEW (A)",
+        "fdr": 3,
+        "type": "STD"
+      }
+    ],
+    "HUL": [
+      {
+        "opp": "MCI (A)",
+        "fdr": 5,
+        "type": "STD"
+      },
+      {
+        "opp": "LIV (H)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "LEE (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "SUN (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "NFO (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "ARS (H)",
+        "fdr": 4,
+        "type": "STD"
+      }
+    ],
+    "IPS": [
+      {
+        "opp": "BHA (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "BRE (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "CHE (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "ARS (A)",
+        "fdr": 5,
+        "type": "STD"
+      },
+      {
+        "opp": "COV (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "BOU (A)",
+        "fdr": 3,
+        "type": "STD"
+      }
+    ],
+    "LEE": [
+      {
+        "opp": "FUL (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "AVL (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "HUL (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "EVE (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "MCI (H)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "TOT (A)",
+        "fdr": 3,
+        "type": "STD"
+      }
+    ],
+    "LIV": [
+      {
+        "opp": "TOT (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "HUL (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "AVL (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "COV (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "SUN (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "CRY (H)",
+        "fdr": 2,
+        "type": "STD"
+      }
+    ],
+    "MCI": [
+      {
+        "opp": "HUL (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "NEW (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "EVE (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "TOT (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "LEE (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "NFO (H)",
+        "fdr": 2,
+        "type": "STD"
+      }
+    ],
+    "MUN": [
+      {
+        "opp": "ARS (A)",
+        "fdr": 5,
+        "type": "STD"
+      },
+      {
+        "opp": "NFO (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "SUN (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "BHA (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "NEW (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "AVL (A)",
+        "fdr": 3,
+        "type": "STD"
+      }
+    ],
+    "NEW": [
+      {
+        "opp": "BRE (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "MCI (H)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "NFO (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "CHE (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "MUN (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "FUL (H)",
+        "fdr": 2,
+        "type": "STD"
+      }
+    ],
+    "NFO": [
+      {
+        "opp": "EVE (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "MUN (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "NEW (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "FUL (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "HUL (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "MCI (A)",
+        "fdr": 5,
+        "type": "STD"
+      }
+    ],
+    "TOT": [
+      {
+        "opp": "LIV (A)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "BOU (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "BHA (H)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "MCI (A)",
+        "fdr": 5,
+        "type": "STD"
+      },
+      {
+        "opp": "FUL (A)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "LEE (H)",
+        "fdr": 3,
+        "type": "STD"
+      }
+    ],
+    "SUN": [
+      {
+        "opp": "CRY (H)",
+        "fdr": 2,
+        "type": "STD"
+      },
+      {
+        "opp": "EVE (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "MUN (A)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "HUL (H)",
+        "fdr": 3,
+        "type": "STD"
+      },
+      {
+        "opp": "LIV (H)",
+        "fdr": 4,
+        "type": "STD"
+      },
+      {
+        "opp": "CHE (A)",
+        "fdr": 4,
+        "type": "STD"
+      }
+    ]
+  },
+  "chips": [
+    {
+      "id": "bb1",
+      "half": 1,
+      "name": "Bench Boost 1",
+      "status": "Used",
+      "targetGw": 1,
+      "note": "Played GW1"
+    },
+    {
+      "id": "wc1",
+      "half": 1,
+      "name": "Wildcard 1",
+      "status": "Used",
+      "targetGw": 3,
+      "note": "Played GW3"
+    },
+    {
+      "id": "tc1",
+      "half": 1,
+      "name": "Triple Captain 1",
+      "status": "Used",
+      "targetGw": 7,
+      "note": "Played GW7"
+    },
+    {
+      "id": "fh1",
+      "half": 1,
+      "name": "Free Hit 1",
+      "status": "Available",
+      "targetGw": 19,
+      "note": "Expires at GW19 deadline"
+    },
+    {
+      "id": "wc2",
+      "half": 2,
+      "name": "Wildcard 2",
+      "status": "Available",
+      "targetGw": 28,
+      "note": "Plan around DGW swing"
+    },
+    {
+      "id": "fh2",
+      "half": 2,
+      "name": "Free Hit 2",
+      "status": "Available",
+      "targetGw": 29,
+      "note": "Target major Blank GW"
+    },
+    {
+      "id": "bb2",
+      "half": 2,
+      "name": "Bench Boost 2",
+      "status": "Available",
+      "targetGw": 33,
+      "note": "Target biggest Double GW"
+    },
+    {
+      "id": "tc2",
+      "half": 2,
+      "name": "Triple Captain 2",
+      "status": "Available",
+      "targetGw": 36,
+      "note": "Late-season double"
+    }
+  ],
+  "meta": {
+    "overallPoints": 987,
+    "overallRank": 26824,
+    "gwPoints": 75,
+    "totalPlayers": 11436132,
+    "miniLeagues": [
+      {
+        "name": "Arsenal",
+        "rank": "#2,903",
+        "note": "General"
+      },
+      {
+        "name": "Ireland",
+        "rank": "#1,020",
+        "note": "General"
+      },
+      {
+        "name": "Gameweek 1",
+        "rank": "#26,824",
+        "note": "General"
+      },
+      {
+        "name": "Overall",
+        "rank": "#26,824",
+        "note": "General"
+      },
+      {
+        "name": "Fantasy Football Geek League",
+        "rank": "#117",
+        "note": "Invitational"
+      },
+      {
+        "name": "Adobe Express Badge League",
+        "rank": "#9,127",
+        "note": "General"
+      },
+      {
+        "name": "irish league",
+        "rank": "#1",
+        "note": "Invitational"
+      },
+      {
+        "name": "Second Chance",
+        "rank": "#62,585",
+        "note": "General"
+      }
+    ],
+    "mlEoSource": ""
+  }
+}
